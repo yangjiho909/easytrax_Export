@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏷️ 라벨 생성 - EasyTrax</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .workflow-header {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .workflow-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .workflow-steps::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background: #e1e5e9;
+            z-index: 1;
+        }
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e1e5e9;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        .step.active .step-circle {
+            background: var(--primary-color);
+            color: white;
+        }
+        .step.completed .step-circle {
+            background: var(--success-color);
+            color: white;
+        }
+        .step-title {
+            font-size: 0.9rem;
+            text-align: center;
+            color: #666;
+            font-weight: 500;
+        }
+        .step.active .step-title {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        .step.completed .step-title {
+            color: var(--success-color);
+        }
+        .step-content {
+            display: none;
+            margin-top: 30px;
+        }
+        .step-content.active {
+            display: block;
+        }
+        .workflow-step {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .file-drop-zone {
+            border: 3px dashed var(--primary-color);
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+        .file-drop-zone:hover {
+            border-color: #5a6fd8;
+            background: #f0f2ff;
+        }
+        .file-drop-zone.dragover {
+            border-color: var(--success-color);
+            background: #f0fff4;
+        }
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        .upload-text {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        .upload-subtext {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .file-input {
+            display: none;
+        }
+        .ocr-progress {
+            text-align: center;
+            padding: 40px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e1e5e9;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary-color), #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .extraction-result {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .extracted-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        .extracted-field:last-child {
+            border-bottom: none;
+        }
+        .field-label {
+            font-weight: bold;
+            color: #555;
+        }
+        .field-value {
+            color: var(--success-color);
+            font-weight: 500;
+        }
+        .field-failed {
+            color: var(--danger-color);
+            font-style: italic;
+        }
+        .confidence-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .form-section {
+            margin-bottom: 30px;
+        }
+        .form-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .form-group input.ai-filled {
+            border-color: var(--success-color);
+            background: #f8fff8;
+        }
+        .form-group input.failed {
+            border-color: var(--danger-color);
+            background: #fff8f8;
+        }
+        .form-group input.user-modified {
+            border-color: var(--warning-color);
+            background: #fffbf0;
+        }
+        .required {
+            color: var(--danger-color);
+        }
+        .btn {
+            background: linear-gradient(45deg, var(--primary-color), #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-secondary {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+        }
+        .btn-success {
+            background: linear-gradient(45deg, var(--success-color), #20c997);
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        .validation-summary {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .missing-fields {
+            list-style: none;
+            margin-top: 10px;
+        }
+        .missing-fields li {
+            padding: 5px 0;
+            color: var(--danger-color);
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        .label-preview {
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            background: white;
+            margin: 20px 0;
+        }
+        .generated-documents {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .document-card {
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        .document-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        @media (max-width: 768px) {
+            .workflow-steps {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .workflow-steps::before {
+                display: none;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .workflow-step {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="workflow-header">
+            <h1>🏷️ 라벨 생성</h1>
+            <p>AI OCR과 자동 추출을 통한 스마트 라벨 생성</p>
+        </div>
+
+        <div class="workflow-step">
+            <!-- 워크플로우 단계 표시 -->
+            <div class="workflow-steps">
+                <div class="step active" id="step1">
+                    <div class="step-circle">1</div>
+                    <div class="step-title">파일 선택</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-circle">2</div>
+                    <div class="step-title">OCR 처리</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-circle">3</div>
+                    <div class="step-title">정보 확인</div>
+                </div>
+                <div class="step" id="step4">
+                    <div class="step-circle">4</div>
+                    <div class="step-title">정보 수정</div>
+                </div>
+                <div class="step" id="step5">
+                    <div class="step-circle">5</div>
+                    <div class="step-title">라벨 생성</div>
+                </div>
+                <div class="step" id="step6">
+                    <div class="step-circle">6</div>
+                    <div class="step-title">다운로드</div>
+                </div>
+            </div>
+
+            <!-- 1단계: 파일 선택 (LB_06_01) -->
+            <div class="step-content active" id="content1">
+                <h3>📁 제품소개서, 원료배합표 등 기초 자료 파일 업로드</h3>
+                <div class="file-drop-zone" id="uploadArea">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">파일을 선택하거나 드래그 앤 드롭하세요</div>
+                    <div class="upload-subtext">지원 형식: PDF, JPG, PNG, TIFF (최대 50MB)</div>
+                    <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.tiff">
+                </div>
+                <div id="uploadedFiles" style="margin-top: 20px;"></div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" id="startOcrBtn" disabled>OCR 처리 시작</button>
+                </div>
+            </div>
+
+            <!-- 2단계: OCR 처리 (LB_06_01) -->
+            <div class="step-content" id="content2">
+                <h3>🔍 AI OCR/NLP 정보 추출 중</h3>
+                <div class="ocr-progress">
+                    <div class="spinner"></div>
+                    <p>OCR 처리가 진행 중입니다...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p id="progressText">파일 분석 중...</p>
+                </div>
+            </div>
+
+            <!-- 3단계: 정보 확인 (LB_06_02) -->
+            <div class="step-content" id="content3">
+                <h3>✅ AI가 추출한 라벨링 정보 확인</h3>
+                <div class="extraction-result" id="extractionResult">
+                    <p><strong>AI가 파일에서 다음과 같은 라벨링 정보를 추출했습니다. 내용이 정확한지 확인하고, 빠지거나 잘못된 부분을 수정해주세요.</strong></p>
+                </div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" id="continueToEditBtn">정보 수정으로 이동</button>
+                </div>
+            </div>
+
+            <!-- 4단계: 정보 수정 (LB_06_02) -->
+            <div class="step-content" id="content4">
+                <h3>✏️ 추출된 정보 검토 및 수정</h3>
+                <form id="editForm">
+                    <div class="form-section">
+                        <h3>📋 제품 기본 정보</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="product_name">제품명 <span class="required">*</span></label>
+                                <input type="text" id="product_name" name="product_name" required>
+                                <div class="confidence-indicator" id="confidence_product_name"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="target_country">수출 대상국 <span class="required">*</span></label>
+                                <select id="target_country" name="target_country" required>
+                                    <option value="">선택하세요</option>
+                                    <option value="미국">미국</option>
+                                    <option value="중국">중국</option>
+                                    <option value="한국">한국</option>
+                                </select>
+                                <div class="confidence-indicator" id="confidence_target_country"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="manufacturer">제조사</label>
+                                <input type="text" id="manufacturer" name="manufacturer">
+                                <div class="confidence-indicator" id="confidence_manufacturer"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="origin">원산지</label>
+                                <input type="text" id="origin" name="origin">
+                                <div class="confidence-indicator" id="confidence_origin"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>🥗 영양 정보</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="ingredients">원재료</label>
+                                <textarea id="ingredients" name="ingredients" rows="3"></textarea>
+                                <div class="confidence-indicator" id="confidence_ingredients"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="nutrition_facts">영양성분</label>
+                                <textarea id="nutrition_facts" name="nutrition_facts" rows="3"></textarea>
+                                <div class="confidence-indicator" id="confidence_nutrition_facts"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="allergens">알레르기 정보</label>
+                                <input type="text" id="allergens" name="allergens">
+                                <div class="confidence-indicator" id="confidence_allergens"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="expiry_date">유통기한</label>
+                                <input type="date" id="expiry_date" name="expiry_date">
+                                <div class="confidence-indicator" id="confidence_expiry_date"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>📦 포장 정보</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="net_weight">순중량</label>
+                                <input type="text" id="net_weight" name="net_weight">
+                                <div class="confidence-indicator" id="confidence_net_weight"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="package_type">포장 타입</label>
+                                <select id="package_type" name="package_type">
+                                    <option value="">선택하세요</option>
+                                    <option value="박스">박스</option>
+                                    <option value="팩">팩</option>
+                                    <option value="병">병</option>
+                                    <option value="캔">캔</option>
+                                </select>
+                                <div class="confidence-indicator" id="confidence_package_type"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="dimensions">치수</label>
+                                <input type="text" id="dimensions" name="dimensions">
+                                <div class="confidence-indicator" id="confidence_dimensions"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="barcode">바코드</label>
+                                <input type="text" id="barcode" name="barcode">
+                                <div class="confidence-indicator" id="confidence_barcode"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button type="button" class="btn" id="saveEditBtn">라벨 생성</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetWorkflow()">처음부터</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 5단계: 라벨 생성 (LB_06_03) -->
+            <div class="step-content" id="content5">
+                <h3>🎨 규정 준수 라벨 생성 중</h3>
+                <div class="ocr-progress">
+                    <div class="spinner"></div>
+                    <p>선택된 수출국의 규정에 맞는 라벨을 생성하고 있습니다...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="labelProgressFill"></div>
+                    </div>
+                    <p id="labelProgressText">라벨 디자인 생성 중...</p>
+                </div>
+            </div>
+
+            <!-- 6단계: 다운로드 (LB_06_03) -->
+            <div class="step-content" id="content6">
+                <h3>📥 생성된 라벨 다운로드</h3>
+                <div class="label-preview" id="labelPreview">
+                    <h5>라벨 미리보기</h5>
+                    <p>생성된 라벨이 여기에 표시됩니다</p>
+                </div>
+                <div class="generated-documents" id="generatedDocuments">
+                    <!-- 생성된 문서들이 여기에 표시됩니다 -->
+                </div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-success" id="downloadPdfBtn">PDF 다운로드</button>
+                    <button class="btn" id="downloadImageBtn">이미지 다운로드</button>
+                    <button class="btn btn-secondary" onclick="resetWorkflow()">새 라벨 생성</button>
+                </div>
+            </div>
+
+            <!-- 메시지 -->
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let uploadedFiles = [];
+        let extractedData = {};
+        let failedFields = [];
+        let confidenceLevels = {};
+
+        // 파일 업로드 처리
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadedFilesDiv = document.getElementById('uploadedFiles');
+        const startOcrBtn = document.getElementById('startOcrBtn');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            processFiles(files);
+        }
+
+        function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            processFiles(files);
+        }
+
+        function processFiles(files) {
+            // 파일 형식 및 크기 검사
+            const validFiles = [];
+            const maxSize = 50 * 1024 * 1024; // 50MB
+            const allowedTypes = ['.pdf', '.jpg', '.jpeg', '.png', '.tiff'];
+
+            files.forEach(file => {
+                const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+                if (allowedTypes.includes(fileExt) && file.size <= maxSize) {
+                    validFiles.push(file);
+                } else if (!allowedTypes.includes(fileExt)) {
+                    showError('지원하지 않는 파일 형식입니다: ' + file.name);
+                } else if (file.size > maxSize) {
+                    showError('파일 크기가 너무 큽니다: ' + file.name);
+                }
+            });
+
+            if (validFiles.length > 0) {
+                uploadedFiles = validFiles;
+                displayUploadedFiles();
+                startOcrBtn.disabled = false;
+                showSuccess('업로드 완료');
+            }
+        }
+
+        function displayUploadedFiles() {
+            uploadedFilesDiv.innerHTML = '';
+            uploadedFiles.forEach((file, index) => {
+                const fileDiv = document.createElement('div');
+                fileDiv.className = 'extracted-field';
+                fileDiv.innerHTML = `
+                    <span class="field-label">${file.name}</span>
+                    <span class="field-value">${(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                `;
+                uploadedFilesDiv.appendChild(fileDiv);
+            });
+        }
+
+        // OCR 처리 시작
+        startOcrBtn.addEventListener('click', async () => {
+            await startOcrProcessing();
+        });
+
+        async function startOcrProcessing() {
+            moveToStep(2);
+            
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            try {
+                // 실제 OCR API 호출
+                progressFill.style.width = '20%';
+                progressText.textContent = '파일 업로드 중...';
+                
+                const formData = new FormData();
+                uploadedFiles.forEach(file => {
+                    formData.append('files', file);
+                });
+                
+                progressFill.style.width = '60%';
+                progressText.textContent = 'AI OCR 처리 중...';
+                
+                const response = await fetch('/api/label-generation/ocr', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                progressFill.style.width = '80%';
+                progressText.textContent = 'AI 정보 분석 중...';
+                
+                const result = await response.json();
+                
+                progressFill.style.width = '100%';
+                progressText.textContent = '처리 완료!';
+                
+                if (result.success) {
+                    extractedData = result.extracted_data;
+                    
+                    // 신뢰도와 실패 필드 설정 (기본값)
+                    confidenceLevels = {
+                        product_name: 'high',
+                        target_country: 'medium',
+                        manufacturer: 'medium',
+                        origin: 'high',
+                        ingredients: 'medium',
+                        nutrition_facts: 'medium',
+                        allergens: 'medium',
+                        net_weight: 'high',
+                        package_type: 'medium',
+                        dimensions: 'low',
+                        barcode: 'low'
+                    };
+                    
+                    failedFields = [];
+                    
+                    setTimeout(() => {
+                        moveToStep(3);
+                        displayExtractionResults();
+                    }, 1000);
+                } else {
+                    showError('OCR 처리 실패: ' + result.message);
+                }
+                
+            } catch (error) {
+                showError('OCR 처리 중 오류가 발생했습니다: ' + error.message);
+                // 오류 시 더미 데이터로 폴백
+                extractedData = {
+                    product_name: '샘플 제품',
+                    target_country: '미국',
+                    manufacturer: '한국식품수출(주)',
+                    origin: 'Korea',
+                    ingredients: '원재료 정보를 입력해주세요',
+                    nutrition_facts: '영양성분 정보를 입력해주세요',
+                    allergens: '알레르기 정보를 입력해주세요',
+                    net_weight: '120g',
+                    package_type: '팩'
+                };
+                confidenceLevels = {};
+                failedFields = ['ingredients', 'nutrition_facts', 'allergens', 'expiry_date'];
+                
+                setTimeout(() => {
+                    moveToStep(3);
+                    displayExtractionResults();
+                }, 1000);
+            }
+        }
+
+        function displayExtractionResults() {
+            const resultDiv = document.getElementById('extractionResult');
+            resultDiv.innerHTML = '<p><strong>AI가 파일에서 다음과 같은 라벨링 정보를 추출했습니다. 내용이 정확한지 확인하고, 빠지거나 잘못된 부분을 수정해주세요.</strong></p>';
+            
+            Object.entries(extractedData).forEach(([key, value]) => {
+                if (value) {
+                    const fieldDiv = document.createElement('div');
+                    fieldDiv.className = 'extracted-field';
+                    const confidence = confidenceLevels[key] || 'medium';
+                    fieldDiv.innerHTML = `
+                        <span class="field-label">${getFieldLabel(key)}</span>
+                        <div>
+                            <span class="field-value">${value}</span>
+                            <span class="confidence-badge confidence-${confidence}">${getConfidenceText(confidence)}</span>
+                        </div>
+                    `;
+                    resultDiv.appendChild(fieldDiv);
+                }
+            });
+
+            // 실패한 필드 표시
+            if (failedFields.length > 0) {
+                const failedDiv = document.createElement('div');
+                failedDiv.className = 'validation-summary';
+                failedDiv.innerHTML = `
+                    <p>다음 필드들은 자동 추출에 실패했습니다. 수동으로 입력해주세요.</p>
+                    <ul class="missing-fields">
+                        ${failedFields.map(field => `<li>${getFieldLabel(field)}</li>`).join('')}
+                    </ul>
+                `;
+                resultDiv.appendChild(failedDiv);
+            }
+        }
+
+        function getFieldLabel(key) {
+            const labels = {
+                product_name: '제품명',
+                target_country: '수출 대상국',
+                manufacturer: '제조사',
+                origin: '원산지',
+                ingredients: '원재료',
+                nutrition_facts: '영양성분',
+                allergens: '알레르기 정보',
+                net_weight: '순중량',
+                package_type: '포장 타입',
+                dimensions: '치수',
+                barcode: '바코드',
+                expiry_date: '유통기한'
+            };
+            return labels[key] || key;
+        }
+
+        function getConfidenceText(level) {
+            const texts = {
+                high: '높음',
+                medium: '보통',
+                low: '낮음'
+            };
+            return texts[level] || '보통';
+        }
+
+        // 단계 이동
+        function moveToStep(step) {
+            // 현재 단계 비활성화
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.getElementById(`content${currentStep}`).classList.remove('active');
+            
+            // 이전 단계들 완료 표시
+            for (let i = 1; i < step; i++) {
+                document.getElementById(`step${i}`).classList.add('completed');
+            }
+            
+            // 새 단계 활성화
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.getElementById(`content${currentStep}`).classList.add('active');
+        }
+
+        // 버튼 이벤트 리스너
+        document.getElementById('continueToEditBtn').addEventListener('click', () => {
+            moveToStep(4);
+            populateEditForm();
+        });
+
+        document.getElementById('saveEditBtn').addEventListener('click', () => {
+            if (validateForm()) {
+                moveToStep(5);
+                generateLabel();
+            }
+        });
+
+        function populateEditForm() {
+            // 추출된 데이터로 폼 채우기
+            Object.entries(extractedData).forEach(([key, value]) => {
+                const input = document.getElementById(key);
+                if (input && value) {
+                    input.value = value;
+                    input.classList.add('ai-filled');
+                    
+                    // 신뢰도 표시
+                    const confidenceDiv = document.getElementById(`confidence_${key}`);
+                    if (confidenceDiv) {
+                        const confidence = confidenceLevels[key] || 'medium';
+                        confidenceDiv.innerHTML = `<span class="confidence-badge confidence-${confidence}">${getConfidenceText(confidence)}</span>`;
+                    }
+                }
+            });
+
+            // 실패한 필드 표시
+            failedFields.forEach(field => {
+                const input = document.getElementById(field);
+                if (input) {
+                    input.classList.add('failed');
+                    const confidenceDiv = document.getElementById(`confidence_${field}`);
+                    if (confidenceDiv) {
+                        confidenceDiv.innerHTML = '<span class="tooltip">수동 입력 필요<span class="tooltiptext">이미지 품질 낮음</span></span>';
+                    }
+                }
+            });
+
+            // 사용자 수정 이벤트 리스너 추가
+            const inputs = document.querySelectorAll('#editForm input, #editForm select, #editForm textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    this.classList.remove('ai-filled', 'failed');
+                    this.classList.add('user-modified');
+                });
+            });
+        }
+
+        function validateForm() {
+            const form = document.getElementById('editForm');
+            const requiredFields = form.querySelectorAll('[required]');
+            const missing = [];
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    missing.push(getFieldLabel(field.name));
+                    field.style.borderColor = 'var(--danger-color)';
+                } else {
+                    field.style.borderColor = '';
+                }
+            });
+
+            if (missing.length > 0) {
+                showError(`다음 필수 정보가 누락되었습니다: ${missing.join(', ')}`);
+                return false;
+            }
+
+            return true;
+        }
+
+        async function generateLabel() {
+            const progressFill = document.getElementById('labelProgressFill');
+            const progressText = document.getElementById('labelProgressText');
+            
+            try {
+                progressFill.style.width = '20%';
+                progressText.textContent = '데이터 검증 중...';
+                
+                // 폼 데이터 수집
+                const formData = new FormData(document.getElementById('editForm'));
+                const labelData = {};
+                for (let [key, value] of formData.entries()) {
+                    labelData[key] = value;
+                }
+                
+                progressFill.style.width = '60%';
+                progressText.textContent = '라벨 생성 중...';
+                
+                // 실제 라벨 생성 API 호출
+                const response = await fetch('/api/label-generation/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json; charset=utf-8',
+                    },
+                    body: JSON.stringify({
+                        label_data: labelData,
+                        target_country: labelData.target_country || '미국'
+                    })
+                });
+                
+                progressFill.style.width = '80%';
+                progressText.textContent = '최종 검토 중...';
+                
+                const result = await response.json();
+                
+                progressFill.style.width = '100%';
+                progressText.textContent = '라벨 생성 완료!';
+                
+                if (result.success) {
+                    // 생성된 라벨 정보 저장
+                    window.generatedLabelInfo = result.data;
+                    
+                    setTimeout(() => {
+                        moveToStep(6);
+                        displayGeneratedLabel();
+                    }, 1000);
+                } else {
+                    showError('라벨 생성 실패: ' + result.message);
+                }
+                
+            } catch (error) {
+                showError('라벨 생성 중 오류가 발생했습니다: ' + error.message);
+                console.error('Label generation error:', error);
+            }
+        }
+
+        function displayGeneratedLabel() {
+            const previewDiv = document.getElementById('labelPreview');
+            const documentsDiv = document.getElementById('generatedDocuments');
+            
+            previewDiv.innerHTML = `
+                <h5>생성된 라벨 미리보기</h5>
+                <div style="border: 2px solid #e1e5e9; padding: 20px; background: white; text-align: left;">
+                    <h4>${document.getElementById('product_name').value}</h4>
+                    <p><strong>제조사:</strong> ${document.getElementById('manufacturer').value}</p>
+                    <p><strong>원산지:</strong> ${document.getElementById('origin').value}</p>
+                    <p><strong>순중량:</strong> ${document.getElementById('net_weight').value}</p>
+                    <p><strong>원재료:</strong> ${document.getElementById('ingredients').value}</p>
+                    <p><strong>알레르기 정보:</strong> ${document.getElementById('allergens').value}</p>
+                </div>
+            `;
+
+            // 실제 생성된 라벨 정보로 다운로드 버튼 생성
+            if (window.generatedLabelInfo) {
+                const labelInfo = window.generatedLabelInfo;
+                documentsDiv.innerHTML = `
+                    <div class="document-card">
+                        <h6>라벨 PDF</h6>
+                        <p>언어: ${labelInfo.language || 'korean'}</p>
+                        <p>파일명: ${labelInfo.filename}</p>
+                        <button class="btn btn-success" onclick="downloadGeneratedLabel()">PDF 다운로드</button>
+                    </div>
+                `;
+            } else {
+                documentsDiv.innerHTML = `
+                    <div class="document-card">
+                        <h6>라벨 생성 오류</h6>
+                        <p>라벨 생성에 문제가 발생했습니다.</p>
+                        <button class="btn btn-secondary" onclick="resetWorkflow()">다시 시도</button>
+                    </div>
+                `;
+            }
+        }
+
+        function downloadGeneratedLabel() {
+            if (window.generatedLabelInfo && window.generatedLabelInfo.download_url) {
+                // 실제 다운로드 링크로 이동
+                const downloadUrl = window.generatedLabelInfo.download_url;
+                window.open(downloadUrl, '_blank');
+                showSuccess('라벨 다운로드가 시작되었습니다.');
+            } else {
+                showError('다운로드할 라벨이 없습니다.');
+            }
+        }
+
+        function downloadDocument(filename) {
+            // 레거시 함수 - 실제 다운로드 로직 구현
+            showSuccess(`${filename} 다운로드가 시작되었습니다.`);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function resetWorkflow() {
+            currentStep = 1;
+            uploadedFiles = [];
+            extractedData = {};
+            failedFields = [];
+            confidenceLevels = {};
+
+            // 모든 단계 초기화
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`step${i}`).classList.remove('active', 'completed');
+                document.getElementById(`content${i}`).classList.remove('active');
+            }
+
+            // 첫 번째 단계 활성화
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('content1').classList.add('active');
+
+            // 폼 초기화
+            document.getElementById('editForm').reset();
+            document.getElementById('uploadedFiles').innerHTML = '';
+            document.getElementById('extractionResult').innerHTML = '';
+            document.getElementById('labelPreview').innerHTML = '';
+            document.getElementById('generatedDocuments').innerHTML = '';
+
+            startOcrBtn.disabled = true;
+            hideMessages();
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<nav style="background:#ffffff;border-bottom:1px solid #e9ecef;position:sticky;top:0;z-index:1000;box-shadow:0 2px 10px rgba(0,0,0,0.1);">
+  <div style="max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+    <!-- Easy Trax 로고 -->
+    <a href="/" style="text-decoration:none;color:#667eea;font-weight:700;font-size:1.5rem;display:flex;align-items:center;gap:8px;">
+      <span style="font-size:2rem;">🚀</span>
+      <span>Easy Trax</span>
+    </a>
+    
+    <!-- 데스크톱 메인 메뉴 -->
+    <div class="desktop-menu" style="display:flex;gap:24px;flex-wrap:wrap;">
+      <a href="/company" style="text-decoration:none;color:#2c3e50;font-weight:500;transition:color 0.3s ease;">사업소개</a>
+      <a href="/inquiry" style="text-decoration:none;color:#2c3e50;font-weight:500;transition:color 0.3s ease;">문의&상담</a>
+      <a href="/membership" style="text-decoration:none;color:#2c3e50;font-weight:500;transition:color 0.3s ease;">멤버쉽 안내</a>
+      <a href="/my-page" style="text-decoration:none;color:#2c3e50;font-weight:500;transition:color 0.3s ease;">마이페이지</a>
+    </div>
+    
+    <!-- 햄버거 메뉴 (모바일) -->
+    <div class="hamburger-menu" style="display:none;cursor:pointer;" onclick="toggleMobileMenu()">
+      <div style="width:25px;height:3px;background:#2c3e50;margin:5px 0;transition:0.3s;"></div>
+      <div style="width:25px;height:3px;background:#2c3e50;margin:5px 0;transition:0.3s;"></div>
+      <div style="width:25px;height:3px;background:#2c3e50;margin:5px 0;transition:0.3s;"></div>
+    </div>
+  </div>
+  
+  <!-- 모바일 메뉴 (숨김) -->
+  <div id="mobile-menu" class="mobile-menu" style="display:none;background:#ffffff;border-top:1px solid #e9ecef;padding:20px;">
+    <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+      <a href="/company" style="text-decoration:none;color:#2c3e50;font-weight:500;padding:12px;border-radius:8px;transition:background 0.3s ease;">사업소개</a>
+      <a href="/inquiry" style="text-decoration:none;color:#2c3e50;font-weight:500;padding:12px;border-radius:8px;transition:background 0.3s ease;">문의&상담</a>
+      <a href="/membership" style="text-decoration:none;color:#2c3e50;font-weight:500;padding:12px;border-radius:8px;transition:background 0.3s ease;">멤버쉽 안내</a>
+      <a href="/my-page" style="text-decoration:none;color:#2c3e50;font-weight:500;padding:12px;border-radius:8px;transition:background 0.3s ease;">마이페이지</a>
+    </div>
+  </div>
+</nav>
+
+<script>
+function toggleMobileMenu() {
+  const mobileMenu = document.getElementById('mobile-menu');
+  const hamburger = document.querySelector('.hamburger-menu');
+  
+  if (mobileMenu.style.display === 'none') {
+    mobileMenu.style.display = 'block';
+    hamburger.style.transform = 'rotate(90deg)';
+  } else {
+    mobileMenu.style.display = 'none';
+    hamburger.style.transform = 'rotate(0deg)';
+  }
+}
+
+// 화면 크기에 따른 메뉴 표시/숨김
+function handleResize() {
+  const desktopMenu = document.querySelector('.desktop-menu');
+  const hamburgerMenu = document.querySelector('.hamburger-menu');
+  
+  if (window.innerWidth <= 768) {
+    desktopMenu.style.display = 'none';
+    hamburgerMenu.style.display = 'block';
+  } else {
+    desktopMenu.style.display = 'flex';
+    hamburgerMenu.style.display = 'none';
+    document.getElementById('mobile-menu').style.display = 'none';
+  }
+}
+
+// 초기 로드 및 리사이즈 이벤트
+window.addEventListener('load', handleResize);
+window.addEventListener('resize', handleResize);
+</script>
+
+<style>
+@media (max-width: 768px) {
+  .desktop-menu { display: none !important; }
+  .hamburger-menu { display: block !important; }
+}
+
+.mobile-menu a:hover {
+  background: #f8f9fa;
+}
+
+.hamburger-menu div {
+  transition: transform 0.3s ease;
+}
+</style>
+

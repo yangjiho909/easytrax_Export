@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서류 및 라벨 생성 - KATI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin: 20px;
+            padding: 30px;
+        }
+        .workflow-section {
+            padding: 20px;
+        }
+        .workflow-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #333;
+        }
+        .step-section {
+            margin-bottom: 30px;
+        }
+        .document-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .btn-success {
+            background: #28a745;
+            border-color: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+            border-color: #1e7e34;
+        }
+        .nav-tabs .nav-link {
+            color: #667eea;
+            font-weight: 600;
+        }
+        .nav-tabs .nav-link.active {
+            color: #495057;
+            background-color: #fff;
+            border-color: #dee2e6 #dee2e6 #fff;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- 헤더 섹션 -->
+            <div class="text-center mb-4">
+                <h2><i class="fas fa-file-alt"></i> 서류 및 라벨 생성</h2>
+                <p class="text-muted">수출 서류와 영양성분 라벨을 생성합니다</p>
+            </div>
+
+            <!-- 탭 네비게이션 -->
+            <ul class="nav nav-tabs" id="workflowTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="label-tab" data-bs-toggle="tab" data-bs-target="#label-pane" type="button" role="tab" aria-controls="label-pane" aria-selected="false">
+                        <i class="fas fa-tag"></i> 라벨 생성
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="document-tab" data-bs-toggle="tab" data-bs-target="#document-pane" type="button" role="tab" aria-controls="document-pane" aria-selected="true">
+                        <i class="fas fa-file-invoice"></i> 서류 생성
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="compliance-tab" data-bs-toggle="tab" data-bs-target="#compliance-pane" type="button" role="tab" aria-controls="compliance-pane" aria-selected="false">
+                        <i class="fas fa-shield-alt"></i> 준수성 분석
+                    </button>
+                </li>
+            </ul>
+
+            <!-- 탭 콘텐츠 -->
+            <div class="tab-content" id="workflowTabContent">
+                <!-- 라벨 생성 워크플로우 -->
+                <div class="tab-pane fade" id="label-pane" role="tabpanel" aria-labelledby="label-tab">
+                    <div class="workflow-section">
+                        <div class="workflow-title text-dark fw-bold">
+                            <i class="fas fa-tag"></i>
+                            라벨 생성 워크플로우
+                        </div>
+
+                        <!-- Step 1: 파일 업로드 -->
+                        <div class="step-section" id="label-step-1">
+                            <h5 class="fw-bold mb-3 text-dark">
+                                <span class="badge bg-primary me-2">1</span>
+                                기초 자료 파일 업로드
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-upload fa-3x text-primary mb-3"></i>
+                                            <h6 class="fw-bold">제품 정보 파일 업로드</h6>
+                                            <p class="text-muted small mb-3">
+                                                영양성분표, 제품 사양서, 라벨 이미지 등을 업로드하세요
+                                            </p>
+
+                                            <form id="label-upload-form" enctype="multipart/form-data">
+                                                <div class="mb-3">
+                                                    <input type="file" class="form-control" id="label-file-input" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
+                                                </div>
+                                                <div class="d-grid gap-2">
+                                                    <button type="submit" class="btn btn-primary">
+                                                        <i class="fas fa-upload me-2"></i>파일 업로드
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-primary" data-skip-type="label">
+                                                        <i class="fas fa-edit me-2"></i>파일 없이 진행
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="fw-bold mb-3">업로드 가이드</h6>
+                                            <ul class="list-unstyled small">
+                                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>영양성분표</li>
+                                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>제품 사양서</li>
+                                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>라벨 이미지</li>
+                                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>성분 목록</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: 정보 수정 -->
+                        <div class="step-section d-none" id="label-step-2">
+                            <h5 class="fw-bold mb-3" style="color: #000;">
+                                <span class="badge bg-primary me-2">2</span>
+                                AI 추출 결과 검토 및 수정
+                            </h5>
+
+                            <div id="label-edit-content">
+                                <!-- 동적으로 로드됨 -->
+                            </div>
+                        </div>
+
+                        <!-- Step 3: 라벨 생성 -->
+                        <div class="step-section d-none" id="label-step-3">
+                            <h5 class="fw-bold mb-3" style="color: black !important;">
+                                <span class="badge bg-primary me-2">3</span>
+                                규정 준수 라벨 생성
+                            </h5>
+
+                            <div id="label-generate-content">
+                                <!-- 동적으로 로드됨 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 서류 생성 워크플로우 -->
+                <div class="tab-pane fade show active" id="document-pane" role="tabpanel" aria-labelledby="document-tab">
+                    <div class="workflow-section">
+                        <div class="workflow-title text-dark fw-bold">
+                            <i class="fas fa-file-invoice"></i>
+                            서류 생성 워크플로우
+                        </div>
+
+                        <!-- Step 1: 파일 업로드 -->
+                        <div class="step-section" id="document-step-1">
+                            <h5 class="fw-bold mb-3 text-dark">
+                                <span class="badge bg-info me-2">1</span>
+                                거래 관련 파일 업로드
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-upload fa-3x text-info mb-3"></i>
+                                            <h6 class="fw-bold">거래 정보 파일 업로드</h6>
+                                            <p class="text-muted small mb-3">
+                                                계약서, 견적서, 거래 내역 등을 업로드하세요
+                                            </p>
+
+                                            <form id="document-upload-form" enctype="multipart/form-data">
+                                                <div class="mb-3">
+                                                    <input type="file" class="form-control" id="document-file-input" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
+                                                </div>
+                                                <div class="d-grid gap-2">
+                                                    <button type="submit" class="btn btn-info">
+                                                        <i class="fas fa-upload me-2"></i>파일 업로드
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-info" data-skip-type="document">
+                                                        <i class="fas fa-edit me-2"></i>파일 없이 진행
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="fw-bold mb-3">업로드 가이드</h6>
+                                            <ul class="list-unstyled small">
+                                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>계약서</li>
+                                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>견적서</li>
+                                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>거래 내역</li>
+                                                <li class="mb-2"><i class="fas fa-check text-success me-2"></i>송장 정보</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: 정보 수정 -->
+                        <div class="step-section d-none" id="document-step-2">
+                            <h5 class="fw-bold mb-3" style="color: #000;">
+                                <span class="badge bg-info me-2">2</span>
+                                거래 정보 추출 및 수정
+                            </h5>
+
+                            <div id="document-edit-content">
+                                <form id="document-edit-form">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">수출자 <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" id="doc-exporter" placeholder="수출자 회사명을 입력하세요" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">수입자 <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" id="doc-importer" placeholder="수입자 회사명을 입력하세요" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">수출 대상국 <span class="text-danger">*</span></label>
+                                                <select class="form-select" id="doc-target-country" required>
+                                                    <option value="중국" selected>중국</option>
+                                                    <option value="미국">미국</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">거래 조건</label>
+                                                <select class="form-select" id="doc-terms">
+                                                    <option value="FOB" selected>FOB</option>
+                                                    <option value="CIF">CIF</option>
+                                                    <option value="EXW">EXW</option>
+                                                    <option value="CFR">CFR</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">상품명 <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" id="doc-product" placeholder="수출 상품명을 입력하세요" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">수량 <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" id="doc-quantity" placeholder="예: 1000개, 500박스" required>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">단가 <span class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="doc-price" placeholder="단가를 입력하세요" required>
+                                                    <select class="form-select" id="doc-currency" style="max-width: 100px;">
+                                                        <option value="USD" selected>USD</option>
+                                                        <option value="EUR">EUR</option>
+                                                        <option value="JPY">JPY</option>
+                                                        <option value="CNY">CNY</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">HS코드</label>
+                                                <input type="text" class="form-control" id="doc-hs-code" placeholder="예: 1902.30.00">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">원산지</label>
+                                                <input type="text" class="form-control" id="doc-origin" value="대한민국" placeholder="원산지를 입력하세요">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold" style="color: #000;">거래일자</label>
+                                                <input type="date" class="form-control" id="doc-trade-date">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mt-4">
+                                        <div class="col-12">
+                                            <div class="d-flex justify-content-between">
+                                                <button type="button" class="btn btn-outline-secondary" data-previous-step="document">
+                                                    <i class="fas fa-arrow-left me-2"></i>이전 단계
+                                                </button>
+                                                <button type="submit" class="btn btn-info">
+                                                    <i class="fas fa-file-invoice me-2"></i>서류 생성
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: 서류 생성 -->
+                        <div class="step-section" id="document-step-3">
+                            <h5 class="fw-bold mb-3" style="color: black !important;">
+                                <span class="badge bg-info me-2">3</span>
+                                포장명세서 및 상업송장 생성
+                            </h5>
+
+                            <div id="document-generate-content">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-body text-center">
+                                                <i class="fas fa-list-alt fa-3x text-primary mb-3"></i>
+                                                <h6>포장명세서 (P/L)</h6>
+                                                <p class="text-muted small">Packing List가 PDF로 생성되었습니다.</p>
+                                                <button class="btn btn-success" onclick="downloadDocument('packing_list.pdf')">
+                                                    <i class="fas fa-download me-2"></i>다운로드
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-body text-center">
+                                                <i class="fas fa-file-invoice fa-3x text-success mb-3"></i>
+                                                <h6>상업송장 (C/I)</h6>
+                                                <p class="text-muted small">Commercial Invoice가 PDF로 생성되었습니다.</p>
+                                                <button class="btn btn-success" onclick="downloadDocument('commercial_invoice.pdf')">
+                                                    <i class="fas fa-download me-2"></i>다운로드
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 준수성 분석 -->
+                <div class="tab-pane fade" id="compliance-pane" role="tabpanel" aria-labelledby="compliance-tab">
+                    <div class="workflow-section">
+                        <div class="workflow-title">
+                            <i class="fas fa-shield-alt"></i>
+                            규제 준수성 분석
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="fw-bold mb-3">준수성 검사</h6>
+                                        <p class="text-muted mb-3">
+                                            생성된 라벨과 서류의 규제 준수성을 종합적으로 분석합니다.
+                                        </p>
+
+                                        <button class="btn btn-warning complianceCheckBtn" id="complianceCheckBtn" data-action="compliance-check">
+                                            <i class="fas fa-shield-alt me-2"></i>준수성 검사 시작
+                                        </button>
+
+                                        <div class="mt-2">
+                                            <small class="text-muted">
+                                                라벨이나 서류 생성 없이도 테스트 데이터로 준수성 검사를 시작할 수 있습니다.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="fw-bold mb-3">검사 항목</h6>
+                                        <ul class="list-unstyled small">
+                                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>라벨링 규정</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>영양성분표</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>원산지 표시</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>인증서 요구사항</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="compliance-result" class="mt-4">
+                            <!-- 준수성 검사 결과가 여기에 표시됨 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 라벨 다운로드 함수
+        function downloadLabelDocument(downloadUrl, filename) {
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            console.log(`${filename} 다운로드가 시작되었습니다.`);
+        }
+
+        // 일반 서류 다운로드 함수
+        function downloadDocument(filename) {
+            console.log(`${filename} 다운로드가 시작되었습니다.`);
+        }
+
+        // 페이지 로드 시 이벤트 리스너 설정
+        document.addEventListener('DOMContentLoaded', function() {
+            // 라벨 다운로드 버튼에 이벤트 리스너 추가
+            const labelDownloadBtn = document.querySelector('[data-action="download-label"]');
+            if (labelDownloadBtn) {
+                labelDownloadBtn.addEventListener('click', function() {
+                    const downloadUrl = this.getAttribute('data-download-url');
+                    const filename = this.getAttribute('data-filename');
+                    downloadLabelDocument(downloadUrl, filename);
+                });
+            }
+
+            // 준수성 검사 버튼 이벤트 리스너
+            const complianceBtn = document.getElementById('complianceCheckBtn');
+            if (complianceBtn) {
+                complianceBtn.addEventListener('click', function() {
+                    console.log('준수성 검사 시작');
+                    // 여기에 준수성 검사 로직 추가
+                });
+            }
+
+            // 파일 업로드 폼 이벤트 리스너들
+            const labelUploadForm = document.getElementById('label-upload-form');
+            if (labelUploadForm) {
+                labelUploadForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    console.log('라벨 파일 업로드 시작');
+                });
+            }
+
+            const documentUploadForm = document.getElementById('document-upload-form');
+            if (documentUploadForm) {
+                documentUploadForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    console.log('서류 파일 업로드 시작');
+                });
+            }
+
+            const documentEditForm = document.getElementById('document-edit-form');
+            if (documentEditForm) {
+                documentEditForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    console.log('서류 생성 시작');
+                });
+            }
+
+            // 파일 없이 진행 버튼들
+            const skipButtons = document.querySelectorAll('[data-skip-type]');
+            skipButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.getAttribute('data-skip-type');
+                    console.log(`${type} 파일 없이 진행`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

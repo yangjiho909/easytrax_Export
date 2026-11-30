@@ -1,0 +1,740 @@
+{% extends 'base.html' %}
+{% block title %}HS코드 분류 결과 - Easy Trax{% endblock %}
+
+{% block base_styles %}
+.hs-result-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.hs-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.hs-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+.hs-subtitle {
+  color: #6c757d;
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.workflow-progress {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  background: #f8f9fa;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.progress-step {
+  text-align: center;
+  flex: 1;
+  position: relative;
+}
+
+.progress-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  right: -50%;
+  width: 100%;
+  height: 2px;
+  background: #e9ecef;
+  z-index: 1;
+}
+
+.progress-step.active:not(:last-child)::after {
+  background: #667eea;
+}
+
+.progress-step.completed:not(:last-child)::after {
+  background: #28a745;
+}
+
+.step-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e9ecef;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  margin: 0 auto 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.progress-step.active .step-circle {
+  background: #667eea;
+  color: white;
+}
+
+.progress-step.completed .step-circle {
+  background: #28a745;
+  color: white;
+}
+
+.step-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6c757d;
+}
+
+.progress-step.active .step-label {
+  color: #667eea;
+}
+
+.progress-step.completed .step-label {
+  color: #28a745;
+}
+
+.result-summary {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.result-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+.result-hs-code {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  padding: 30px;
+  border-radius: 20px;
+  margin: 30px 0;
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+}
+
+.confidence-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  background: #f8f9fa;
+  padding: 15px 25px;
+  border-radius: 25px;
+  margin-top: 20px;
+}
+
+.confidence-label {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.confidence-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #28a745;
+}
+
+.confidence-bar {
+  width: 100px;
+  height: 8px;
+  background: #e9ecef;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.confidence-fill {
+  height: 100%;
+  background: linear-gradient(45deg, #28a745, #20c997);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.classification-details {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #f8f9fa;
+}
+
+.details-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.details-icon {
+  font-size: 2rem;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.detail-item {
+  background: #f8f9fa;
+  border-radius: 15px;
+  padding: 20px;
+  border-left: 4px solid #667eea;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  color: #2c3e50;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.reasoning-section {
+  background: #f8f9fa;
+  border-radius: 15px;
+  padding: 25px;
+  margin-top: 20px;
+}
+
+.reasoning-title {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reasoning-content {
+  color: #495057;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+.legal-basis {
+  background: #e8f2ff;
+  border-radius: 10px;
+  padding: 15px;
+  border-left: 4px solid #667eea;
+}
+
+.basis-title {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+}
+
+.basis-content {
+  color: #495057;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.similar-cases {
+  margin-top: 20px;
+}
+
+.cases-title {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 15px;
+}
+
+.case-item {
+  background: white;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-left: 3px solid #28a745;
+}
+
+.case-hs {
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 5px;
+}
+
+.case-description {
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(108, 117, 125, 0.3);
+  color: white;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+}
+
+.btn-success {
+  background: linear-gradient(45deg, #28a745, #20c997);
+  color: white;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+  background-color: white;
+  margin: 5% auto;
+  padding: 30px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.close {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #aaa;
+}
+
+.close:hover {
+  color: #000;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 20px;
+  padding-right: 40px;
+}
+
+.modal-body {
+  color: #495057;
+  line-height: 1.6;
+}
+
+.modal-body h4 {
+  color: #2c3e50;
+  margin: 20px 0 10px 0;
+}
+
+.modal-body ul {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+
+.modal-body li {
+  margin-bottom: 8px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="hs-result-container">
+  <!-- 헤더 -->
+  <div class="hs-header">
+    <h1 class="hs-title">🏷️ HS코드 분류 결과</h1>
+    <p class="hs-subtitle">AI 분석을 통해 도출된 최적의 HS코드와 분류 근거를 확인하세요</p>
+  </div>
+
+  <!-- 워크플로우 진행률 -->
+  <div class="workflow-progress">
+    <div class="progress-step completed">
+      <div class="step-circle">1</div>
+      <div class="step-label">파일 업로드</div>
+    </div>
+    <div class="progress-step completed">
+      <div class="step-circle">2</div>
+      <div class="step-label">정보 수정</div>
+    </div>
+    <div class="progress-step active">
+      <div class="step-circle">3</div>
+      <div class="step-label">결과 확인</div>
+    </div>
+  </div>
+
+  <!-- 결과 요약 -->
+  <div class="result-summary">
+    <h2 class="result-title">🎯 추천 HS코드</h2>
+    <div class="result-hs-code" onclick="showHsDetail()" style="cursor: pointer;">
+      1902.30.0000
+    </div>
+    <div class="confidence-score">
+      <span class="confidence-label">AI 확신도:</span>
+      <span class="confidence-value">92%</span>
+      <div class="confidence-bar">
+        <div class="confidence-fill" style="width: 92%"></div>
+      </div>
+    </div>
+    <p style="margin-top: 20px; color: #6c757d; font-size: 1.1rem;">
+      기타 곡물 가루로 만든 식품 (밀가루 제외)
+    </p>
+  </div>
+
+  <!-- 분류 상세 정보 -->
+  <div class="classification-details">
+    <div class="details-header">
+      <span class="details-icon">📋</span>
+      <h3 class="details-title">분류 상세 정보</h3>
+    </div>
+
+    <div class="details-grid">
+      <div class="detail-item">
+        <div class="detail-label">제품명</div>
+        <div class="detail-value">라면</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">주요 원재료</div>
+        <div class="detail-value">밀가루, 팜유, 소금</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">가공 방법</div>
+        <div class="detail-value">건조</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">용도</div>
+        <div class="detail-value">식용</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">수출 대상국</div>
+        <div class="detail-value">중국</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">포장 단위</div>
+        <div class="detail-value">120g</div>
+      </div>
+    </div>
+
+    <!-- 분류 근거 -->
+    <div class="reasoning-section">
+      <div class="reasoning-title">
+        <span>🔍</span>
+        분류 근거 및 법적 기준
+      </div>
+      <div class="reasoning-content">
+        본 제품은 밀가루를 주원료로 하여 건조된 형태의 즉석 면류로, HS코드 1902.30.0000에 해당합니다. 
+        이 분류는 다음과 같은 기준에 근거합니다:
+      </div>
+      
+      <div class="legal-basis">
+        <div class="basis-title">📚 HS 분류 규칙</div>
+        <div class="basis-content">
+          • 19장: 곡물, 곡분, 전분 또는 우유로 만든 제품<br>
+          • 1902.30: 기타 곡물 가루로 만든 식품 (밀가루 제외)<br>
+          • 주원료가 밀가루이지만 가공 형태가 건조된 즉석 식품으로 분류
+        </div>
+      </div>
+
+      <div class="legal-basis" style="margin-top: 15px;">
+        <div class="basis-title">⚖️ 분류 결정 요소</div>
+        <div class="basis-content">
+          • <strong>원재료:</strong> 밀가루가 주성분 (70% 이상)<br>
+          • <strong>가공 형태:</strong> 건조된 상태로 보존<br>
+          • <strong>용도:</strong> 즉석 식용 가능<br>
+          • <strong>포장:</strong> 소비자용 소포장
+        </div>
+      </div>
+
+      <!-- 유사 사례 -->
+      <div class="similar-cases">
+        <div class="cases-title">📖 유사 분류 사례</div>
+        <div class="case-item">
+          <div class="case-hs">1902.30.0000</div>
+          <div class="case-description">건조된 쌀국수 (베트남 수출)</div>
+        </div>
+        <div class="case-item">
+          <div class="case-hs">1902.30.0000</div>
+          <div class="case-description">건조된 보리국수 (중국 수출)</div>
+        </div>
+        <div class="case-item">
+          <div class="case-hs">1902.30.0000</div>
+          <div class="case-description">건조된 메밀국수 (일본 수출)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 액션 버튼 -->
+  <div class="action-buttons">
+    <a href="/hs-02-edit" class="btn-secondary">← 정보 수정</a>
+    <button class="btn-primary" onclick="showHsDetail()">📖 상세 설명</button>
+    <a href="/label-doc" class="btn-success">📄 라벨/서류 생성</a>
+  </div>
+</div>
+
+<!-- HS코드 상세 설명 모달 -->
+<div id="hsDetailModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeHsDetail()">&times;</span>
+    <div class="modal-title">🏷️ HS코드 1902.30.0000 상세 설명</div>
+    <div class="modal-body">
+      <h4>📋 기본 정보</h4>
+      <ul>
+        <li><strong>HS코드:</strong> 1902.30.0000</li>
+        <li><strong>품목명:</strong> 기타 곡물 가루로 만든 식품 (밀가루 제외)</li>
+        <li><strong>관세율:</strong> 일반 8.0% (중국 수출 기준)</li>
+        <li><strong>수출허가:</strong> 필요 없음</li>
+      </ul>
+
+      <h4>🔍 분류 기준</h4>
+      <ul>
+        <li><strong>19장:</strong> 곡물, 곡분, 전분 또는 우유로 만든 제품</li>
+        <li><strong>1902:</strong> 파스타, 쿠스쿠스 등 곡물 가루로 만든 식품</li>
+        <li><strong>1902.30:</strong> 기타 곡물 가루로 만든 식품 (밀가루 제외)</li>
+      </ul>
+
+      <h4>⚖️ 분류 근거</h4>
+      <ul>
+        <li>주원료가 밀가루이지만, 가공 형태가 건조된 즉석 식품</li>
+        <li>소비자용 소포장으로 포장되어 있음</li>
+        <li>즉석 조리 가능한 형태로 가공됨</li>
+        <li>식용 목적으로 사용됨</li>
+      </ul>
+
+      <h4>📋 수출 시 필요 서류</h4>
+      <ul>
+        <li>상업송장 (Commercial Invoice)</li>
+        <li>포장명세서 (Packing List)</li>
+        <li>원산지증명서 (Certificate of Origin)</li>
+        <li>위생증명서 (Health Certificate) - 필요시</li>
+      </ul>
+
+      <h4>⚠️ 주의사항</h4>
+      <ul>
+        <li>중국 수출 시 식품안전인증 필요할 수 있음</li>
+        <li>원재료 함량 표시가 정확해야 함</li>
+        <li>유통기한 및 보관방법 명시 필요</li>
+        <li>첨가물 사용 시 해당국 규정 준수</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block body_scripts %}
+<script>
+// 페이지 로드 시 세션에서 폼 데이터와 HS 분류 결과 확인
+document.addEventListener('DOMContentLoaded', function() {
+  const formData = sessionStorage.getItem('hs_form_data');
+  const hsResult = sessionStorage.getItem('hs_classification_result');
+  
+  if (!formData) {
+    alert('분류 정보가 없습니다. HS코드 분류부터 시작해주세요.');
+    window.location.href = '/hs-classification/upload';
+    return;
+  }
+  
+  // 폼 데이터를 기반으로 결과 표시 업데이트
+  updateResultDisplay(JSON.parse(formData));
+  
+  // HS 분류 결과가 있으면 업데이트
+  if (hsResult) {
+    updateHsClassificationResult(JSON.parse(hsResult));
+  }
+});
+
+// 결과 표시 업데이트
+function updateResultDisplay(formData) {
+  // 제품 정보 업데이트 (새로운 구조에 맞게)
+  if (formData.productName) {
+    document.querySelector('.detail-item:nth-child(1) .detail-value').textContent = formData.productName;
+  }
+  if (formData.allIngredients) {
+    document.querySelector('.detail-item:nth-child(2) .detail-value').textContent = formData.allIngredients;
+  }
+  if (formData.processingState) {
+    document.querySelector('.detail-item:nth-child(3) .detail-value').textContent = formData.processingState;
+  }
+  if (formData.finalUsage) {
+    document.querySelector('.detail-item:nth-child(4) .detail-value').textContent = formData.finalUsage;
+  }
+  if (formData.exportCountry) {
+    const countryText = getCountryText(formData.exportCountry);
+    document.querySelector('.detail-item:nth-child(5) .detail-value').textContent = countryText;
+  }
+  if (formData.packagingUnit) {
+    document.querySelector('.detail-item:nth-child(6) .detail-value').textContent = formData.packagingUnit;
+  }
+}
+
+// HS 분류 결과 업데이트
+function updateHsClassificationResult(hsResult) {
+  // HS 코드 업데이트
+  if (hsResult.hs_code) {
+    document.querySelector('.result-hs-code').textContent = hsResult.hs_code;
+  }
+  
+  // 설명 업데이트
+  if (hsResult.description) {
+    const descriptionElement = document.querySelector('.result-summary p');
+    if (descriptionElement) {
+      descriptionElement.textContent = hsResult.description;
+    }
+  }
+  
+  // 신뢰도 업데이트
+  if (hsResult.confidence) {
+    const confidenceValue = Math.round(hsResult.confidence * 100);
+    document.querySelector('.confidence-value').textContent = confidenceValue + '%';
+    document.querySelector('.confidence-fill').style.width = confidenceValue + '%';
+  }
+  
+  // 법적 근거 업데이트
+  if (hsResult.legal_basis && hsResult.legal_basis.length > 0) {
+    const legalBasisElement = document.querySelector('.legal-basis .basis-content');
+    if (legalBasisElement) {
+      legalBasisElement.innerHTML = hsResult.legal_basis.map(item => `• ${item}`).join('<br>');
+    }
+  }
+}
+
+// 가공 방법 텍스트 변환
+function getProcessingMethodText(method) {
+  const methods = {
+    'dried': '건조',
+    'frozen': '냉동',
+    'canned': '통조림',
+    'fresh': '신선'
+  };
+  return methods[method] || method;
+}
+
+// 용도 텍스트 변환
+function getUsageText(usage) {
+  const usages = {
+    'food': '식용',
+    'industrial': '산업용',
+    'medical': '의료용',
+    'cosmetic': '화장품용'
+  };
+  return usages[usage] || usage;
+}
+
+// 국가 텍스트 변환
+function getCountryText(country) {
+  const countries = {
+    'china': '중국',
+    'vietnam': '베트남',
+    'usa': '미국',
+    'japan': '일본',
+    'europe': '유럽'
+  };
+  return countries[country] || country;
+}
+
+// HS코드 상세 설명 모달 표시
+function showHsDetail() {
+  document.getElementById('hsDetailModal').style.display = 'block';
+}
+
+// HS코드 상세 설명 모달 닫기
+function closeHsDetail() {
+  document.getElementById('hsDetailModal').style.display = 'none';
+}
+
+// 모달 외부 클릭 시 닫기
+window.onclick = function(event) {
+  const modal = document.getElementById('hsDetailModal');
+  if (event.target === modal) {
+    modal.style.display = 'none';
+  }
+}
+
+// ESC 키로 모달 닫기
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    closeHsDetail();
+  }
+});
+</script>
+{% endblock %}
+
+

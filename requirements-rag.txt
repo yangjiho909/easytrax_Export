@@ -1,0 +1,44 @@
+# EasyTrax RAG 엔진 의존성 (선택 설치)
+# 벡터 데이터베이스 및 임베딩 모델을 활용한 RAG 시스템 구축
+
+# 기본 패키지
+numpy>=1.21.0
+pandas>=1.3.0
+scikit-learn>=1.0.0
+
+# 벡터 데이터베이스
+faiss-cpu>=1.7.0  # CPU 버전 (GPU 버전은 faiss-gpu)
+chromadb>=0.4.0   # Chroma 벡터 데이터베이스
+
+# 임베딩 모델
+sentence-transformers>=2.2.0  # 로컬 임베딩 모델
+torch>=1.9.0                  # PyTorch (SentenceTransformers 의존성)
+transformers>=4.20.0          # Hugging Face Transformers
+
+# 문서 처리
+markdown>=3.3.0               # 마크다운 처리
+PyPDF2>=3.0.0                 # PDF 처리 (PyPDF2 또는 pypdf)
+pypdf>=3.0.0                  # PDF 처리 (PyPDF2 대안)
+nltk>=3.7                     # 자연어 처리
+PyYAML>=6.0                   # YAML 처리 (마크다운 front matter)
+
+# 선택적 패키지 (클라우드 임베딩용)
+openai>=1.0.0                 # OpenAI API
+cohere>=4.0.0                 # Cohere API
+
+# 유틸리티
+psutil>=5.8.0                 # 시스템 모니터링
+tqdm>=4.62.0                  # 진행률 표시
+
+# 개발 및 테스트용 (선택사항)
+pytest>=6.2.0                 # 테스트 프레임워크
+pytest-cov>=3.0.0             # 테스트 커버리지
+black>=22.0.0                 # 코드 포맷터
+flake8>=4.0.0                 # 코드 린터
+
+# GPU 지원 (선택사항)
+# faiss-gpu>=1.7.0            # GPU 버전 FAISS
+# torch-gpu                    # GPU 버전 PyTorch
+
+# 참고: 일부 패키지는 시스템에 따라 추가 설치가 필요할 수 있습니다.
+# 예: Ubuntu/Debian에서 libgomp1, libblas3 등

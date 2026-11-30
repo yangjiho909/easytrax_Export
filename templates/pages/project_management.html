@@ -1,0 +1,867 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}프로젝트 관리 - EasyTrax{% endblock %}
+
+{% block content %}
+<!-- PM_07: 프로젝트 관리 페이지 -->
+
+<div class="container mt-4">
+    <!-- 페이지 헤더 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center">
+                    <a href="/" class="btn btn-outline-secondary me-3">
+                        <i class="fas fa-arrow-left me-2"></i>홈으로
+                    </a>
+                    <div>
+                        <h1 class="h3 fw-bold text-primary mb-1">
+                            <i class="fas fa-project-diagram me-2"></i>
+                            프로젝트 관리
+                        </h1>
+                        <p class="text-white mb-0">수출 프로젝트를 체계적으로 관리하고 추적하세요</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createProjectModal">
+                    <i class="fas fa-plus me-2"></i>새 프로젝트
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 프로젝트 통계 -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="metric-number" id="total-projects">0</div>
+                <div class="metric-label">전체 프로젝트</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="metric-number" id="active-projects">0</div>
+                <div class="metric-label">진행 중</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="metric-number" id="completed-projects">0</div>
+                <div class="metric-label">완료</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="metric-number" id="success-rate">0%</div>
+                <div class="metric-label">성공률</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 프로젝트 목록 -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-list me-2"></i>
+                            프로젝트 목록
+                        </h5>
+                        <div class="btn-group" role="group">
+                            <input type="radio" class="btn-check" name="filter" id="filter-all" autocomplete="off" checked>
+                            <label class="btn btn-outline-primary" for="filter-all">전체</label>
+                            
+                            <input type="radio" class="btn-check" name="filter" id="filter-active" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="filter-active">진행중</label>
+                            
+                            <input type="radio" class="btn-check" name="filter" id="filter-completed" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="filter-completed">완료</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="projects-container">
+                        <div class="text-center py-4">
+                            <i class="fas fa-spinner fa-spin fa-2x text-muted mb-3"></i>
+                            <p class="text-muted">프로젝트를 불러오는 중...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 새 프로젝트 생성 모달 -->
+<div class="modal fade" id="createProjectModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="color: #000;">
+                    <i class="fas fa-plus me-2"></i>
+                    새 프로젝트 생성
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="create-project-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" style="color: #000;">프로젝트 이름 *</label>
+                                <input type="text" class="form-control" id="project-name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" style="color: #000;">수출 대상국 *</label>
+                                <select class="form-select" id="target-country" required>
+                                    <option value="">선택하세요</option>
+                                    <option value="중국">중국</option>
+                                    <option value="미국">미국</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">제품명 *</label>
+                        <input type="text" class="form-control" id="product-name" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">프로젝트 설명</label>
+                        <textarea class="form-control" id="project-description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" style="color: #000;">예상 완료일</label>
+                                <input type="date" class="form-control" id="expected-date">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" style="color: #000;">우선순위</label>
+                                <select class="form-select" id="priority">
+                                    <option value="낮음">낮음</option>
+                                    <option value="보통" selected>보통</option>
+                                    <option value="높음">높음</option>
+                                    <option value="긴급">긴급</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-primary" onclick="createProject()">
+                    <i class="fas fa-save me-2"></i>프로젝트 생성
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 프로젝트 상세 모달 -->
+<div class="modal fade" id="projectDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-project-diagram me-2"></i>
+                    프로젝트 상세
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="project-detail-content">
+                    <!-- 동적으로 로드됨 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                <button type="button" class="btn btn-primary" onclick="editProject()">
+                    <i class="fas fa-edit me-2"></i>편집
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 프로젝트 편집 모달 -->
+<div class="modal fade" id="editProjectModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="color: #000;">
+                    <i class="fas fa-edit me-2"></i>
+                    프로젝트 편집
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-project-form">
+                    <input type="hidden" id="edit-project-id">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit-project-name" class="form-label" style="color: #000;">프로젝트명 *</label>
+                                <input type="text" class="form-control" id="edit-project-name" placeholder="프로젝트명을 입력하세요" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit-target-country" class="form-label" style="color: #000;">대상국 *</label>
+                                <select class="form-select" id="edit-target-country" required>
+                                    <option value="">선택하세요</option>
+                                    <option value="미국">미국</option>
+                                    <option value="중국">중국</option>
+                                    <option value="일본">일본</option>
+                                    <option value="베트남">베트남</option>
+                                    <option value="태국">태국</option>
+                                    <option value="싱가포르">싱가포르</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit-product-name" class="form-label" style="color: #000;">제품명</label>
+                                <input type="text" class="form-control" id="edit-product-name" placeholder="제품명을 입력하세요">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit-expected-date" class="form-label" style="color: #000;">목표 완료일</label>
+                                <input type="date" class="form-control" id="edit-expected-date">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit-status" class="form-label" style="color: #000;">상태</label>
+                                <select class="form-select" id="edit-status">
+                                    <option value="계획중">계획중</option>
+                                    <option value="진행중">진행중</option>
+                                    <option value="완료">완료</option>
+                                    <option value="보류">보류</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit-priority" class="form-label" style="color: #000;">우선순위</label>
+                                <select class="form-select" id="edit-priority">
+                                    <option value="낮음">낮음</option>
+                                    <option value="보통">보통</option>
+                                    <option value="높음">높음</option>
+                                    <option value="긴급">긴급</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="edit-progress" class="form-label" style="color: #000;">진행률 (%)</label>
+                                <input type="number" class="form-control" id="edit-progress" min="0" max="100" placeholder="0-100">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="edit-project-description" class="form-label" style="color: #000;">프로젝트 설명</label>
+                        <textarea class="form-control" id="edit-project-description" rows="3" placeholder="프로젝트에 대한 자세한 설명을 입력하세요"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-primary" onclick="updateProject()">
+                    <i class="fas fa-save me-2"></i>저장
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block custom_scripts %}
+<script>
+let projects = [];
+let currentFilter = 'all';
+
+$(document).ready(function() {
+    console.log('프로젝트 관리 페이지 로드 완료');
+    
+    loadProjects();
+    
+    // 필터 변경 이벤트
+    $('input[name="filter"]').on('change', function() {
+        currentFilter = $(this).attr('id').replace('filter-', '');
+        displayProjects();
+    });
+    
+    // 새 프로젝트 폼 제출
+    $('#create-project-form').on('submit', function(e) {
+        e.preventDefault();
+        console.log('폼 제출 이벤트 발생');
+        createProject();
+    });
+    
+    // 모달 이벤트 리스너 추가
+    $('#createProjectModal').on('show.bs.modal', function () {
+        console.log('프로젝트 생성 모달 열림');
+    });
+    
+    $('#createProjectModal').on('hidden.bs.modal', function () {
+        console.log('프로젝트 생성 모달 닫힘');
+        // 폼 리셋
+        $('#create-project-form')[0].reset();
+    });
+    
+    // 모달 버튼 클릭 이벤트
+    $('button[onclick="createProject()"]').on('click', function(e) {
+        console.log('프로젝트 생성 버튼 클릭');
+        e.preventDefault();
+        createProject();
+    });
+});
+
+function loadProjects() {
+    console.log('프로젝트 목록 로드 시작');
+    $.get('/api/projects')
+        .done(function(response) {
+            console.log('프로젝트 목록 응답:', response);
+            if (response.success) {
+                projects = response.data;
+                console.log('로드된 프로젝트 수:', projects.length);
+                updateStatistics();
+                displayProjects();
+            } else {
+                console.error('프로젝트 로드 실패:', response.message);
+                showAlert('프로젝트를 불러올 수 없습니다.', 'danger');
+            }
+        })
+        .fail(function(xhr, status, error) {
+            console.error('프로젝트 로드 AJAX 오류:', {status, error, responseText: xhr.responseText});
+            showAlert('프로젝트를 불러오는 중 오류가 발생했습니다.', 'danger');
+        });
+}
+
+function updateStatistics() {
+    const total = projects.length;
+    const active = projects.filter(p => p.status === '진행중').length;
+    const completed = projects.filter(p => p.status === '완료').length;
+    const successRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+    
+    $('#total-projects').text(total);
+    $('#active-projects').text(active);
+    $('#completed-projects').text(completed);
+    $('#success-rate').text(successRate + '%');
+}
+
+function displayProjects() {
+    console.log('프로젝트 표시 시작, 전체 프로젝트 수:', projects.length);
+    let filteredProjects = projects;
+    
+    if (currentFilter === 'active') {
+        filteredProjects = projects.filter(p => p.status === '진행중');
+    } else if (currentFilter === 'completed') {
+        filteredProjects = projects.filter(p => p.status === '완료');
+    }
+    
+    console.log('필터링된 프로젝트 수:', filteredProjects.length, '필터:', currentFilter);
+    
+    if (filteredProjects.length === 0) {
+        $('#projects-container').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">프로젝트가 없습니다</h5>
+                <p class="text-muted">새 프로젝트를 생성해보세요.</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createProjectModal">
+                    <i class="fas fa-plus me-2"></i>새 프로젝트 생성
+                </button>
+            </div>
+        `);
+        return;
+    }
+    
+    let projectsHtml = '<div class="row g-3">';
+    
+    filteredProjects.forEach(project => {
+        const statusClass = getStatusClass(project.status);
+        const priorityClass = getPriorityClass(project.priority || '보통');
+        
+        projectsHtml += `
+            <div class="col-md-6 col-lg-4">
+                <div class="card project-card h-100" onclick="showProjectDetail(${project.id})">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h6 class="fw-bold mb-0">${project.name}</h6>
+                            <span class="status-badge ${statusClass}">${project.status}</span>
+                        </div>
+                        
+                        <p class="text-muted small mb-3">${project.description || '설명 없음'}</p>
+                        
+                        <div class="mb-3">
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">제품</small>
+                                    <small class="fw-bold">${project.product_name || 'N/A'}</small>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted d-block">대상국</small>
+                                    <small class="fw-bold">${project.target_country || 'N/A'}</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="text-muted">진행률</small>
+                                <small class="text-muted">${project.progress}%</small>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar" style="width: ${project.progress}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge ${priorityClass}">${project.priority || '보통'}</span>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-primary" onclick="editProject(${project.id}); event.stopPropagation();" title="편집">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteProject(${project.id}); event.stopPropagation();" title="삭제">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">${formatDate(project.last_updated)}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    projectsHtml += '</div>';
+    $('#projects-container').html(projectsHtml);
+}
+
+function createProject() {
+    const projectData = {
+        name: $('#project-name').val().trim(),
+        description: $('#project-description').val().trim(),
+        target_country: $('#target-country').val(),
+        product_name: $('#product-name').val().trim(),
+        expected_date: $('#expected-date').val(),
+        priority: $('#priority').val()
+    };
+    
+    console.log('프로젝트 생성 시작 - 입력 데이터:', projectData); // 디버깅용
+    
+    // 필수 항목 검증
+    if (!projectData.name) {
+        showAlert('프로젝트 이름을 입력해주세요.', 'warning');
+        $('#project-name').focus();
+        return;
+    }
+    
+    if (!projectData.target_country) {
+        showAlert('수출 대상국을 선택해주세요.', 'warning');
+        $('#target-country').focus();
+        return;
+    }
+    
+    if (!projectData.product_name) {
+        showAlert('제품명을 입력해주세요.', 'warning');
+        $('#product-name').focus();
+        return;
+    }
+    
+    const submitBtn = $('button[onclick="createProject()"]');
+    const originalText = showLoading(submitBtn[0]);
+    
+    console.log('프로젝트 생성 요청 전송:', projectData); // 디버깅용
+    
+    $.ajax({
+        url: '/api/projects',
+        type: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify(projectData),
+        success: function(response) {
+            hideLoading(submitBtn[0], originalText);
+            console.log('프로젝트 생성 응답 성공:', response); // 디버깅용
+            
+            if (response.success) {
+                showAlert('프로젝트가 성공적으로 생성되었습니다!', 'success');
+                $('#createProjectModal').modal('hide');
+                $('#create-project-form')[0].reset();
+                
+                // 프로젝트 목록 새로고침
+                setTimeout(function() {
+                    loadProjects();
+                }, 500);
+            } else {
+                console.error('프로젝트 생성 실패 - 응답:', response);
+                showAlert(response.message || '프로젝트 생성에 실패했습니다.', 'danger');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading(submitBtn[0], originalText);
+            console.error('프로젝트 생성 AJAX 오류:', {
+                status: status,
+                error: error,
+                responseText: xhr.responseText,
+                statusCode: xhr.status
+            });
+            
+            let errorMessage = '프로젝트 생성 중 오류가 발생했습니다.';
+            try {
+                const response = JSON.parse(xhr.responseText);
+                errorMessage = response.message || errorMessage;
+            } catch (e) {
+                console.error('JSON 파싱 실패:', e);
+                errorMessage = `서버 오류 (${xhr.status}): ${error}`;
+            }
+            showAlert(errorMessage, 'danger');
+        }
+    });
+}
+
+function showProjectDetail(projectId) {
+    const project = projects.find(p => p.id === projectId);
+    if (!project) return;
+    
+    const detailHtml = `
+        <div class="row">
+            <div class="col-md-8">
+                <div class="mb-4">
+                    <h4 class="fw-bold">${project.name}</h4>
+                    <p class="text-muted">${project.description || '설명 없음'}</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">기본 정보</h6>
+                                <div class="mb-2">
+                                    <strong>제품명:</strong> ${project.product_name || 'N/A'}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>대상국:</strong> ${project.target_country || 'N/A'}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>우선순위:</strong> 
+                                    <span class="badge ${getPriorityClass(project.priority || '보통')}">${project.priority || '보통'}</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>상태:</strong> 
+                                    <span class="status-badge ${getStatusClass(project.status)}">${project.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">진행 상황</h6>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span>전체 진행률</span>
+                                        <span>${project.progress}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 10px;">
+                                        <div class="progress-bar" style="width: ${project.progress}%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <strong>생성일:</strong> ${formatDate(project.created_at)}
+                                </div>
+                                <div class="mb-2">
+                                    <strong>마지막 업데이트:</strong> ${formatDate(project.last_updated)}
+                                </div>
+                                ${project.expected_date ? `
+                                    <div class="mb-2">
+                                        <strong>예상 완료일:</strong> ${formatDate(project.expected_date)}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="fw-bold mb-0">프로젝트 단계</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="step-indicator">
+                            <div class="step ${project.progress >= 25 ? 'completed' : project.progress >= 0 ? 'active' : ''}">
+                                <div class="step-number">1</div>
+                                <div class="step-text">
+                                    <strong>HS 코드 분류</strong><br>
+                                    <small class="text-muted">제품 분류 및 코드 확정</small>
+                                </div>
+                            </div>
+                            <div class="step ${project.progress >= 50 ? 'completed' : project.progress >= 25 ? 'active' : ''}">
+                                <div class="step-number">2</div>
+                                <div class="step-text">
+                                    <strong>규제 분석</strong><br>
+                                    <small class="text-muted">수출 규정 및 요구사항 분석</small>
+                                </div>
+                            </div>
+                            <div class="step ${project.progress >= 75 ? 'completed' : project.progress >= 50 ? 'active' : ''}">
+                                <div class="step-number">3</div>
+                                <div class="step-text">
+                                    <strong>문서 생성</strong><br>
+                                    <small class="text-muted">라벨 및 서류 생성</small>
+                                </div>
+                            </div>
+                            <div class="step ${project.progress >= 100 ? 'completed' : project.progress >= 75 ? 'active' : ''}">
+                                <div class="step-number">4</div>
+                                <div class="step-text">
+                                    <strong>준수성 검사</strong><br>
+                                    <small class="text-muted">최종 검증 및 완료</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="fw-bold mb-0">빠른 액션</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="/hs-classification" class="btn btn-outline-primary">
+                                <i class="fas fa-barcode me-2"></i>HS 코드 분류
+                            </a>
+                            <a href="/ai-assistant" class="btn btn-outline-info">
+                                <i class="fas fa-robot me-2"></i>AI 어시스턴트
+                            </a>
+                            <a href="/label-document-analysis" class="btn btn-outline-success">
+                                <i class="fas fa-file-alt me-2"></i>라벨/서류 분석
+                            </a>
+                            <button class="btn btn-outline-warning" onclick="updateProgress(${project.id})">
+                                <i class="fas fa-sync me-2"></i>진행률 업데이트
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="fw-bold mb-0">최근 활동</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-clock fa-2x mb-2"></i>
+                            <p class="small">최근 활동이 없습니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#project-detail-content').html(detailHtml);
+    $('#projectDetailModal').modal('show');
+}
+
+function getStatusClass(status) {
+    switch (status) {
+        case '진행중': return 'status-active';
+        case '완료': return 'status-completed';
+        case '대기': return 'status-pending';
+        default: return 'status-pending';
+    }
+}
+
+function getPriorityClass(priority) {
+    switch (priority) {
+        case '긴급': return 'bg-danger';
+        case '높음': return 'bg-warning';
+        case '보통': return 'bg-primary';
+        case '낮음': return 'bg-secondary';
+        default: return 'bg-primary';
+    }
+}
+
+// 체크리스트 열기
+function openChecklist(projectId) {
+    window.open(`/project-checklist?project_id=${projectId}`, '_blank');
+}
+
+function editProject() {
+    // 프로젝트 편집 로직
+    showAlert('프로젝트 편집 기능은 준비 중입니다.', 'info');
+}
+
+function updateProgress(projectId) {
+    // 진행률 업데이트 로직
+    showAlert('진행률 업데이트 기능은 준비 중입니다.', 'info');
+}
+
+// 프로젝트 편집 함수
+function editProject(projectId) {
+    console.log('프로젝트 편집 시작:', projectId);
+    
+    // 해당 프로젝트 찾기
+    const project = projects.find(p => p.id === projectId);
+    if (!project) {
+        showAlert('프로젝트를 찾을 수 없습니다.', 'danger');
+        return;
+    }
+    
+    // 편집 폼에 데이터 채우기
+    $('#edit-project-id').val(project.id);
+    $('#edit-project-name').val(project.name);
+    $('#edit-project-description').val(project.description || '');
+    $('#edit-target-country').val(project.target_country || '');
+    $('#edit-product-name').val(project.product_name || '');
+    $('#edit-expected-date').val(project.expected_date || '');
+    $('#edit-status').val(project.status || '계획중');
+    $('#edit-priority').val(project.priority || '보통');
+    $('#edit-progress').val(project.progress || 0);
+    
+    // 모달 열기
+    $('#editProjectModal').modal('show');
+}
+
+// 프로젝트 업데이트 함수
+function updateProject() {
+    const projectId = $('#edit-project-id').val();
+    
+    // 폼 데이터 수집
+    const updateData = {
+        name: $('#edit-project-name').val().trim(),
+        description: $('#edit-project-description').val().trim(),
+        target_country: $('#edit-target-country').val(),
+        product_name: $('#edit-product-name').val().trim(),
+        expected_date: $('#edit-expected-date').val(),
+        status: $('#edit-status').val(),
+        priority: $('#edit-priority').val(),
+        progress: parseInt($('#edit-progress').val()) || 0
+    };
+    
+    // 필수 필드 검증
+    if (!updateData.name || !updateData.target_country) {
+        showAlert('프로젝트명과 대상국은 필수입니다.', 'warning');
+        return;
+    }
+    
+    console.log('프로젝트 업데이트 데이터:', updateData);
+    
+    // 버튼 로딩 상태
+    const updateBtn = $('button[onclick="updateProject()"]');
+    const originalText = updateBtn.html();
+    showLoading(updateBtn[0], '저장 중...');
+    
+    // AJAX 요청
+    $.ajax({
+        url: `/api/projects/${projectId}`,
+        type: 'PUT',
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify(updateData),
+        success: function(response) {
+            hideLoading(updateBtn[0], originalText);
+            console.log('프로젝트 업데이트 응답:', response);
+            
+            if (response.success) {
+                showAlert('프로젝트가 성공적으로 업데이트되었습니다!', 'success');
+                $('#editProjectModal').modal('hide');
+                
+                // 프로젝트 목록 새로고침
+                setTimeout(function() {
+                    loadProjects();
+                }, 500);
+            } else {
+                showAlert(response.message || '프로젝트 업데이트에 실패했습니다.', 'danger');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading(updateBtn[0], originalText);
+            console.error('프로젝트 업데이트 오류:', {status, error, responseText: xhr.responseText});
+            showAlert('프로젝트 업데이트 중 오류가 발생했습니다.', 'danger');
+        }
+    });
+}
+
+// 프로젝트 삭제 함수
+function deleteProject(projectId) {
+    console.log('프로젝트 삭제 시도:', projectId);
+    
+    // 해당 프로젝트 찾기
+    const project = projects.find(p => p.id === projectId);
+    if (!project) {
+        showAlert('프로젝트를 찾을 수 없습니다.', 'danger');
+        return;
+    }
+    
+    // 삭제 확인
+    if (!confirm(`'${project.name}' 프로젝트를 정말 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
+        return;
+    }
+    
+    // AJAX 요청
+    $.ajax({
+        url: `/api/projects/${projectId}`,
+        type: 'DELETE',
+        success: function(response) {
+            console.log('프로젝트 삭제 응답:', response);
+            
+            if (response.success) {
+                showAlert('프로젝트가 성공적으로 삭제되었습니다.', 'success');
+                
+                // 프로젝트 목록 새로고침
+                setTimeout(function() {
+                    loadProjects();
+                }, 500);
+            } else {
+                showAlert(response.message || '프로젝트 삭제에 실패했습니다.', 'danger');
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('프로젝트 삭제 오류:', {status, error, responseText: xhr.responseText});
+            showAlert('프로젝트 삭제 중 오류가 발생했습니다.', 'danger');
+        }
+    });
+}
+
+function formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    
+    try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('ko-KR', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        });
+    } catch (e) {
+        return dateString;
+    }
+}
+</script>
+{% endblock %}

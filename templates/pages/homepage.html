@@ -1,0 +1,408 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}EasyTrax - 홈{% endblock %}
+
+{% block custom_styles %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+/* Hero 섹션 - 화면에 꽉 차게 설정 */
+.hero-section {
+    background-size: cover !important;
+    background-position: center center !important;
+    background-attachment: fixed !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    position: relative !important;
+}
+
+/* 컨텐츠를 왼쪽 상단에 배치 */
+.hero-content {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    min-height: 100vh !important;
+    padding-top: 80px !important;
+    padding-left: 60px !important;
+}
+
+/* 로고 이미지 스타일 */
+.hero-logo, .hero-logo-big {
+    height: 250px !important;
+    width: auto !important;
+    margin-bottom: 1.5rem !important;
+    filter: drop-shadow(0 0 20px rgba(111, 162, 255, 0.8)) drop-shadow(0 0 40px rgba(111, 162, 255, 0.4)) !important;
+    max-height: none !important;
+    max-width: none !important;
+    min-height: 250px !important;
+    display: block !important;
+}
+
+/* 설명 텍스트 스타일 */
+.hero-description {
+    font-size: 1.2rem !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    margin-bottom: 2rem !important;
+    max-width: 500px !important;
+}
+
+/* 버튼 컨테이너 */
+.hero-buttons {
+    display: flex !important;
+    gap: 1rem !important;
+    flex-wrap: wrap !important;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 480px) {
+    .hero-content {
+        padding-top: 60px !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+    .hero-logo {
+        height: 220px !important;
+    }
+    .hero-description {
+        font-size: 1rem !important;
+    }
+    .hero-buttons {
+        flex-direction: column !important;
+    }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+    .hero-content {
+        padding-top: 70px !important;
+        padding-left: 30px !important;
+        padding-right: 30px !important;
+    }
+    .hero-logo {
+        height: 260px !important;
+    }
+    .hero-description {
+        font-size: 1.1rem !important;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1200px) {
+    .hero-content {
+        padding-top: 75px !important;
+        padding-left: 50px !important;
+    }
+    .hero-logo {
+        height: 290px !important;
+    }
+}
+
+@media (min-width: 1201px) {
+    .hero-content {
+        padding-top: 80px !important;
+        padding-left: 60px !important;
+    }
+    .hero-logo {
+        height: 320px !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HM_00: 홈페이지 (메인화면) -->
+
+<!-- Hero Section -->
+<section class="hero-section" style="background-image: url('/static/images/user_image_3.png'); background-repeat: no-repeat; color:#fff;">
+    <!-- 텍스트 가독성을 위한 오버레이 -->
+    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.1); z-index: 1;"></div>
+    <div class="hero-content" style="position: relative; z-index: 2;">
+        <div class="hero-text-content">
+            <img src="/static/images/user_logo.png?v=20250916" alt="EASY TRAX" class="hero-logo-big" style="height: 250px !important; width: auto !important; max-height: none !important; max-width: none !important; min-height: 250px !important; display: block !important;">
+            <p class="hero-description">
+                AI 기반 통관거부사례 분석 및 규제 준수 지원 시스템<br>
+                수출 프로젝트를 빠르고 정확하게 관리하세요
+            </p>
+            <div class="hero-buttons">
+                <a href="/ai-assistant" class="btn btn-primary btn-lg">
+                    <i class="fas fa-robot me-2"></i>AI 어시스턴트
+                </a>
+                <a href="/project-management" class="btn btn-outline-light btn-lg" style="border-color:#6FA2FF;color:#6FA2FF;">
+                    <i class="fas fa-project-diagram me-2"></i>수출 프로젝트 관리
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 핵심 지표 섹션 -->
+<section class="container mb-5">
+    <div class="row">
+        <div class="col-12 text-center mb-4">
+            <h2 class="h3 fw-bold text-primary">핵심 지표</h2>
+            <p class="text-white">실시간 수출 지원 현황</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="metric-number" id="total-projects">0</div>
+                <div class="metric-label">진행 중인 프로젝트</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="metric-number" id="processed-documents">0</div>
+                <div class="metric-label">처리된 문서</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="metric-number" id="success-rate">0%</div>
+                <div class="metric-label">성공률</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card">
+                <div class="metric-number" id="supported-countries">0</div>
+                <div class="metric-label">지원 국가</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 핵심 기능 개요 -->
+<section class="container mb-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h2 class="h3 fw-bold text-primary">핵심 기능</h2>
+            <p class="text-white">수출 프로세스의 모든 단계를 지원합니다</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <!-- HS 코드 분류 -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-barcode"></i>
+                </div>
+                <h5 class="fw-bold mb-3">HS 코드 분류</h5>
+                <p class="text-white mb-4">
+                    AI OCR과 머신러닝을 활용한<br>
+                    정확한 HS 코드 자동 분류
+                </p>
+                <a href="/hs-classification" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-2"></i>시작하기
+                </a>
+            </div>
+        </div>
+        
+        <!-- AI 지식 어시스턴트 -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h5 class="fw-bold mb-3">AI 지식 어시스턴트</h5>
+                <p class="text-white mb-4">
+                    통관거부사례와 규제정보를<br>
+                    AI가 실시간으로 분석하고 답변
+                </p>
+                <a href="/ai-assistant" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-2"></i>시작하기
+                </a>
+            </div>
+        </div>
+        
+        <!-- 라벨/서류 분석 -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h5 class="fw-bold mb-3">라벨/서류 분석</h5>
+                <p class="text-white mb-4">
+                    영양성분표, 상업송장 등<br>
+                    수출 서류 자동 생성 및 준수성 검사
+                </p>
+                <a href="/label-document-analysis" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-2"></i>시작하기
+                </a>
+            </div>
+        </div>
+        
+        
+        <!-- 프로젝트 관리 -->
+        <div class="col-lg-3 col-md-6">
+            <div class="card feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <h5 class="fw-bold mb-3">프로젝트 관리</h5>
+                <p class="text-white mb-4">
+                    수출 프로젝트의 전체 과정을<br>
+                    체계적으로 관리하고 추적
+                </p>
+                <a href="/project-management" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-2"></i>시작하기
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 프로젝트 관리 접근 -->
+<section class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <h3 class="fw-bold text-primary mb-3">
+                        <i class="fas fa-project-diagram me-2"></i>
+                        프로젝트 관리
+                    </h3>
+                    <p class="text-white mb-4">
+                        수출 프로젝트를 체계적으로 관리하고 진행 상황을 실시간으로 추적하세요
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="/project-management" class="btn btn-primary btn-lg">
+                            <i class="fas fa-plus me-2"></i>새 프로젝트 생성
+                        </a>
+                        <a href="/project-management" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-list me-2"></i>프로젝트 목록 보기
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 최근 활동 -->
+<section class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h3 class="fw-bold text-primary mb-4">
+                <i class="fas fa-clock me-2"></i>
+                최근 활동
+            </h3>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div id="recent-activities">
+                        <div class="text-center py-4">
+                            <i class="fas fa-spinner fa-spin fa-2x text-muted mb-3"></i>
+                            <p class="text-muted">최근 활동을 불러오는 중...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}
+
+{% block custom_scripts %}
+<script>
+$(document).ready(function() {
+    // 페이지 로드 시 데이터 초기화
+    loadMetrics();
+    loadRecentActivities();
+    
+    // 30초마다 데이터 업데이트
+    setInterval(function() {
+        loadMetrics();
+        loadRecentActivities();
+    }, 30000);
+});
+
+function loadMetrics() {
+    // 핵심 지표 로드
+    $.get('/api/projects')
+        .done(function(response) {
+            if (response.success) {
+                const projects = response.data;
+                const activeProjects = projects.filter(p => p.status === '진행중').length;
+                const completedProjects = projects.filter(p => p.status === '완료').length;
+                
+                $('#total-projects').text(activeProjects);
+                $('#processed-documents').text(projects.length * 3); // 가정: 프로젝트당 평균 3개 문서
+                $('#success-rate').text(Math.round((completedProjects / projects.length) * 100) + '%');
+                $('#supported-countries').text('2'); // 중국, 미국
+            }
+        })
+        .fail(function() {
+            // 기본값 설정
+            $('#total-projects').text('0');
+            $('#processed-documents').text('0');
+            $('#success-rate').text('0%');
+            $('#supported-countries').text('0');
+        });
+}
+
+function loadRecentActivities() {
+    // 최근 활동 로드
+    $.get('/api/projects')
+        .done(function(response) {
+            if (response.success) {
+                const projects = response.data.slice(0, 5); // 최근 5개
+                let activitiesHtml = '';
+                
+                if (projects.length === 0) {
+                    activitiesHtml = `
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-2x text-muted mb-3"></i>
+                            <p class="text-muted">아직 활동이 없습니다.</p>
+                            <a href="/project-management" class="btn btn-primary">첫 프로젝트 시작하기</a>
+                        </div>
+                    `;
+                } else {
+                    projects.forEach(project => {
+                        const statusClass = project.status === '완료' ? 'status-completed' : 
+                                          project.status === '진행중' ? 'status-active' : 'status-pending';
+                        
+                        activitiesHtml += `
+                            <div class="d-flex align-items-center py-3 border-bottom">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-project-diagram fa-2x text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">${project.name}</h6>
+                                    <p class="text-muted mb-1 small">${project.description || '설명 없음'}</p>
+                                    <div class="d-flex align-items-center">
+                                        <span class="status-badge ${statusClass} me-2">${project.status}</span>
+                                        <span class="text-muted small">${formatDate(project.last_updated)}</span>
+                                    </div>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <div class="progress" style="width: 100px;">
+                                        <div class="progress-bar" style="width: ${project.progress}%"></div>
+                                    </div>
+                                    <small class="text-muted">${project.progress}%</small>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                $('#recent-activities').html(activitiesHtml);
+            }
+        })
+        .fail(function() {
+            $('#recent-activities').html(`
+                <div class="text-center py-4">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                    <p class="text-muted">최근 활동을 불러올 수 없습니다.</p>
+                </div>
+            `);
+        });
+}
+
+</script>
+{% endblock %}

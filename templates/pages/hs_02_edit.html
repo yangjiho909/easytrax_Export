@@ -1,0 +1,838 @@
+{% extends 'base.html' %}
+{% block title %}AI 추출 결과 수정 - Easy Trax{% endblock %}
+
+{% block base_styles %}
+.hs-edit-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.hs-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.hs-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+.hs-subtitle {
+  color: #6c757d;
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.workflow-progress {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  background: #f8f9fa;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.progress-step {
+  text-align: center;
+  flex: 1;
+  position: relative;
+}
+
+.progress-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  right: -50%;
+  width: 100%;
+  height: 2px;
+  background: #e9ecef;
+  z-index: 1;
+}
+
+.progress-step.active:not(:last-child)::after {
+  background: #667eea;
+}
+
+.progress-step.completed:not(:last-child)::after {
+  background: #28a745;
+}
+
+.step-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e9ecef;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  margin: 0 auto 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.progress-step.active .step-circle {
+  background: #667eea;
+  color: white;
+}
+
+.progress-step.completed .step-circle {
+  background: #28a745;
+  color: white;
+}
+
+.step-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6c757d;
+}
+
+.progress-step.active .step-label {
+  color: #667eea;
+}
+
+.progress-step.completed .step-label {
+  color: #28a745;
+}
+
+.ai-result-section {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+}
+
+.ai-result-header {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  padding: 25px;
+  border-radius: 15px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.ai-result-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.ai-result-subtitle {
+  opacity: 0.9;
+  font-size: 1.1rem;
+}
+
+.form-section {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  margin-bottom: 30px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 1rem;
+}
+
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 2px solid #e9ecef;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-textarea {
+  height: 100px;
+  resize: vertical;
+}
+
+.confidence-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.confidence-bar {
+  flex: 1;
+  height: 6px;
+  background: #e9ecef;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.confidence-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.confidence-high {
+  background: #28a745;
+}
+
+.confidence-medium {
+  background: #ffc107;
+}
+
+.confidence-low {
+  background: #dc3545;
+}
+
+.confidence-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 60px;
+}
+
+.confidence-high-text {
+  color: #28a745;
+}
+
+.confidence-medium-text {
+  color: #ffc107;
+}
+
+.confidence-low-text {
+  color: #dc3545;
+}
+
+.extraction-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 15px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
+.status-success {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-failed {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-manual {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.tooltip {
+  position: relative;
+  display: inline-block;
+  margin-left: 8px;
+  cursor: help;
+}
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  width: 200px;
+  background-color: #2c3e50;
+  color: white;
+  text-align: center;
+  border-radius: 6px;
+  padding: 8px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  margin-left: -100px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+  opacity: 1;
+}
+
+.tooltip .tooltiptext::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #2c3e50 transparent transparent transparent;
+}
+
+.field-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.field-required {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.field-optional {
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.validation-message {
+  font-size: 0.9rem;
+  margin-top: 5px;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.validation-error {
+  background: #f8d7da;
+  color: #721c24;
+  border-left: 3px solid #dc3545;
+}
+
+.validation-success {
+  background: #d4edda;
+  color: #155724;
+  border-left: 3px solid #28a745;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(108, 117, 125, 0.3);
+  color: white;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.loading-spinner {
+  display: none;
+  margin-left: 10px;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #ffffff;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+{% endblock %}
+
+{% block content %}
+<div class="hs-edit-container">
+  <!-- 헤더 -->
+  <div class="hs-header">
+    <h1 class="hs-title">✏️ AI 추출 결과 수정</h1>
+    <p class="hs-subtitle">AI가 추출한 정보를 확인하고 수정하여 정확한 HS코드 분류를 진행하세요</p>
+  </div>
+
+  <!-- 워크플로우 진행률 -->
+  <div class="workflow-progress">
+    <div class="progress-step completed">
+      <div class="step-circle">1</div>
+      <div class="step-label">파일 업로드</div>
+    </div>
+    <div class="progress-step active">
+      <div class="step-circle">2</div>
+      <div class="step-label">정보 수정</div>
+    </div>
+    <div class="progress-step">
+      <div class="step-circle">3</div>
+      <div class="step-label">결과 확인</div>
+    </div>
+  </div>
+
+  <!-- HS 코드 분류를 위한 상세 정보 입력 -->
+  <div class="ai-result-section">
+    <div class="ai-result-header">
+      <div class="ai-result-title">📋 HS 코드 분류를 위한 상세 정보 입력</div>
+      <div class="ai-result-subtitle">정확한 HS 코드 분류를 위해 아래 정보를 상세히 입력해주세요</div>
+    </div>
+
+    <!-- 1. 기본 정보 섹션 -->
+    <div class="form-section">
+      <h3 style="margin-bottom: 25px; color: #2c3e50; font-size: 1.3rem; border-left: 4px solid #667eea; padding-left: 15px;">1️⃣ 기본 정보</h3>
+      
+      <div class="form-grid">
+        <!-- 수출 대상국 -->
+        <div class="form-group">
+          <label class="form-label">수출 대상 국가 <span class="field-required">*</span></label>
+          <select class="form-select" id="exportCountry" required>
+            <option value="">수출 대상국을 선택하세요</option>
+            <option value="china">중국</option>
+            <option value="vietnam">베트남</option>
+            <option value="usa">미국</option>
+            <option value="japan">일본</option>
+            <option value="europe">유럽</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+
+        <!-- 회사명 -->
+        <div class="form-group">
+          <label class="form-label">회사명 <span class="field-required">*</span></label>
+          <input type="text" class="form-input" id="companyName" placeholder="예: (주)이지트랙스" required>
+        </div>
+
+        <!-- 제품명 -->
+        <div class="form-group">
+          <label class="form-label">제품명 <span class="field-required">*</span></label>
+          <input type="text" class="form-input" id="productName" placeholder="예: 매콤닭갈비맛 볶음라면" required>
+        </div>
+
+        <!-- 수량 -->
+        <div class="form-group">
+          <label class="form-label">수량 <span class="field-required">*</span></label>
+          <input type="text" class="form-input" id="quantity" placeholder="예: 1,000 Boxes" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 제품 상세 정보 섹션 -->
+    <div class="form-section">
+      <h3 style="margin-bottom: 25px; color: #2c3e50; font-size: 1.3rem; border-left: 4px solid #28a745; padding-left: 15px;">2️⃣ 제품 상세 정보 (가장 중요)</h3>
+      
+      <div class="form-grid">
+        <!-- 식품 유형 -->
+        <div class="form-group">
+          <label class="form-label">식품 유형 <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="foodType" placeholder="예: 유탕면류, 과자, 소스, 음료, 김치 등" required></textarea>
+        </div>
+
+        <!-- 가공 상태 -->
+        <div class="form-group">
+          <label class="form-label">가공 상태 <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="processingState" placeholder="예: 냉동, 건조, 분말, 액상, 통조림, 레토르트 등" required></textarea>
+        </div>
+
+        <!-- 조리 여부 -->
+        <div class="form-group">
+          <label class="form-label">조리 여부 <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="cookingStatus" placeholder="예: 조리됨, 반조리, 비조리 등" required></textarea>
+        </div>
+
+        <!-- 모든 원재료 목록 -->
+        <div class="form-group">
+          <label class="form-label">모든 원재료 목록 <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="allIngredients" placeholder="예: 면, 액상스프, 후레이크로 구분하여 상세히 입력" required></textarea>
+        </div>
+
+        <!-- 주요 원재료 및 함량 -->
+        <div class="form-group">
+          <label class="form-label">주요 원재료 및 함량 (%) <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="mainIngredients" placeholder="예: 소맥분 80%, 닭고기 추출물 5%, 대두 3% 등" required></textarea>
+        </div>
+
+        <!-- 특정 성분 포함 여부 -->
+        <div class="form-group">
+          <label class="form-label">특정 성분 포함 여부 <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="specialIngredients" placeholder="예: 육류 포함, 유제품 포함, 알코올 포함, 알레르기 유발 성분 등" required></textarea>
+        </div>
+
+        <!-- 최종 용도 -->
+        <div class="form-group">
+          <label class="form-label">최종 용도 <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="finalUsage" placeholder="예: 소매 판매용, B2B 원료용, 샘플 등" required></textarea>
+        </div>
+
+        <!-- 포장 단위 -->
+        <div class="form-group">
+          <label class="form-label">포장 단위 <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="packagingUnit" placeholder="예: 1개입, 10개입, 1kg 등" required></textarea>
+        </div>
+
+        <!-- 포장 재질 -->
+        <div class="form-group">
+          <label class="form-label">포장 재질 <span class="field-required">*</span></label>
+          <textarea class="form-textarea" id="packagingMaterial" placeholder="예: 비닐(폴리에틸렌), 종이 박스, 유리병 등" required></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 기타 문서 섹션 -->
+    <div class="form-section">
+      <h3 style="margin-bottom: 25px; color: #2c3e50; font-size: 1.3rem; border-left: 4px solid #ffc107; padding-left: 15px;">3️⃣ 기타 문서 (선택사항이지만 정확도 향상에 도움)</h3>
+      
+      <div class="form-grid">
+        <!-- 원료배합표 -->
+        <div class="form-group">
+          <label class="form-label">원료배합표 (BOM) <span class="field-optional">(선택)</span></label>
+          <input type="file" class="form-input" id="bomFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png">
+          <small style="color: #6c757d; font-size: 0.9rem;">PDF, Word, Excel, 이미지 파일 지원</small>
+        </div>
+
+        <!-- 영양성분표 -->
+        <div class="form-group">
+          <label class="form-label">영양성분표 <span class="field-optional">(선택)</span></label>
+          <input type="file" class="form-input" id="nutritionFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png">
+          <small style="color: #6c757d; font-size: 0.9rem;">PDF, Word, Excel, 이미지 파일 지원</small>
+        </div>
+
+        <!-- 제조공정도 -->
+        <div class="form-group">
+          <label class="form-label">제조공정도 <span class="field-optional">(선택)</span></label>
+          <input type="file" class="form-input" id="processFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png">
+          <small style="color: #6c757d; font-size: 0.9rem;">PDF, Word, Excel, 이미지 파일 지원</small>
+        </div>
+
+        <!-- 제품소개서 -->
+        <div class="form-group">
+          <label class="form-label">제품소개서 <span class="field-optional">(선택)</span></label>
+          <input type="file" class="form-input" id="productInfoFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png">
+          <small style="color: #6c757d; font-size: 0.9rem;">PDF, Word, Excel, 이미지 파일 지원</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 액션 버튼 -->
+  <div class="action-buttons">
+    <a href="/hs-classification/upload" class="btn-secondary">← 이전 단계</a>
+    <button class="btn-primary" id="generateHsBtn" onclick="generateHsCode()">
+      🏷️ HS 코드 생성
+      <span class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+      </span>
+    </button>
+    <button class="btn-secondary" onclick="window.location.href='/hs-classification'" 
+            style="background: linear-gradient(45deg, #17a2b8, #138496);">
+      🏠 HS 분류 홈으로
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block body_scripts %}
+<script>
+let modifiedFields = new Set();
+
+// 페이지 로드 시 세션에서 파일 정보 확인
+document.addEventListener('DOMContentLoaded', function() {
+  const uploadedFiles = sessionStorage.getItem('hs_uploaded_files');
+  const skipUpload = sessionStorage.getItem('hs_skip_upload');
+  
+  if (!uploadedFiles && !skipUpload) {
+    alert('업로드된 파일이 없습니다. 파일 업로드부터 시작해주세요.');
+    window.location.href = '/hs-classification/upload';
+    return;
+  }
+  
+  // 파일 업로드를 건너뛴 경우 안내 메시지 표시
+  if (skipUpload === 'true' || !uploadedFiles) {
+    const aiResultSection = document.querySelector('.ai-result-section');
+    if (aiResultSection) {
+      const header = aiResultSection.querySelector('.ai-result-header');
+      if (header) {
+        header.innerHTML = `
+          <div class="ai-result-title">✏️ 수동 입력 모드</div>
+          <div class="ai-result-subtitle">파일 업로드를 건너뛰고 직접 정보를 입력해주세요</div>
+        `;
+      }
+    }
+    
+    // 모든 추출 상태를 "수동 입력"으로 변경
+    document.querySelectorAll('.extraction-status').forEach(status => {
+      status.className = 'extraction-status status-manual';
+      status.textContent = '수동 입력';
+    });
+    
+    // 기본값들을 비워두기
+    document.getElementById('productName').value = '';
+    document.getElementById('productDescription').value = '';
+    document.getElementById('ingredients').value = '';
+    document.getElementById('compositionRatio').value = '';
+    document.getElementById('brand').value = '';
+    document.getElementById('packagingUnit').value = '';
+  }
+});
+
+// 필드 수정 표시
+function markAsModified(field) {
+  modifiedFields.add(field.id);
+  field.style.borderColor = '#ffc107';
+  field.style.backgroundColor = '#fffbf0';
+  
+  // "사용자 수정됨" 표시 추가
+  const fieldInfo = field.parentElement.querySelector('.field-info');
+  if (!fieldInfo.querySelector('.status-manual')) {
+    const statusSpan = document.createElement('span');
+    statusSpan.className = 'extraction-status status-manual';
+    statusSpan.textContent = '사용자 수정됨';
+    fieldInfo.appendChild(statusSpan);
+  }
+}
+
+// 실시간 유효성 검사
+document.querySelectorAll('.form-input, .form-textarea, .form-select').forEach(field => {
+  field.addEventListener('input', function() {
+    validateField(this);
+  });
+  
+  field.addEventListener('change', function() {
+    validateField(this);
+  });
+});
+
+// 필드 유효성 검사
+function validateField(field) {
+  const value = field.value.trim();
+  const isRequired = field.hasAttribute('required');
+  const validationMessage = field.parentElement.querySelector('.validation-message');
+  
+  if (isRequired && !value) {
+    showValidationMessage(field, 'error', '필수 입력 항목입니다.');
+    return false;
+  }
+  
+  // 특정 필드별 유효성 검사
+  let isValid = true;
+  let message = '올바른 형식입니다';
+  
+  switch (field.id) {
+    case 'productName':
+      if (value.length < 2) {
+        isValid = false;
+        message = '제품명은 2글자 이상 입력해주세요.';
+      }
+      break;
+    case 'ingredients':
+      if (value.length < 3) {
+        isValid = false;
+        message = '원재료 정보를 더 자세히 입력해주세요.';
+      }
+      break;
+    case 'packagingUnit':
+      if (value && !/^\d+[g|kg|ml|l|개|박스|팩]$/.test(value)) {
+        isValid = false;
+        message = '올바른 단위 형식으로 입력해주세요 (예: 120g, 1kg, 1박스)';
+      }
+      break;
+  }
+  
+  if (isValid) {
+    showValidationMessage(field, 'success', message);
+  } else {
+    showValidationMessage(field, 'error', message);
+  }
+  
+  return isValid;
+}
+
+// 유효성 검사 메시지 표시
+function showValidationMessage(field, type, message) {
+  let validationMessage = field.parentElement.querySelector('.validation-message');
+  
+  if (!validationMessage) {
+    validationMessage = document.createElement('div');
+    validationMessage.className = 'validation-message';
+    field.parentElement.appendChild(validationMessage);
+  }
+  
+  validationMessage.className = `validation-message validation-${type}`;
+  validationMessage.textContent = message;
+}
+
+// HS 코드 생성
+function generateHsCode() {
+  // 모든 필수 필드 유효성 검사
+  const requiredFields = document.querySelectorAll('[required]');
+  let allValid = true;
+  
+  requiredFields.forEach(field => {
+    if (!validateField(field)) {
+      allValid = false;
+    }
+  });
+  
+  if (!allValid) {
+    alert('필수 항목을 모두 올바르게 입력해주세요.');
+    return;
+  }
+  
+  // 로딩 상태 표시
+  const generateBtn = document.getElementById('generateHsBtn');
+  const loadingSpinner = document.getElementById('loadingSpinner');
+  
+  generateBtn.disabled = true;
+  loadingSpinner.style.display = 'inline-block';
+  generateBtn.textContent = '분석 중...';
+  
+  // 폼 데이터 수집 (새로운 구조에 맞게)
+  const formData = {
+    // 기본 정보
+    exportCountry: document.getElementById('exportCountry').value,
+    companyName: document.getElementById('companyName').value,
+    productName: document.getElementById('productName').value,
+    quantity: document.getElementById('quantity').value,
+    
+    // 제품 상세 정보
+    foodType: document.getElementById('foodType').value,
+    processingState: document.getElementById('processingState').value,
+    cookingStatus: document.getElementById('cookingStatus').value,
+    allIngredients: document.getElementById('allIngredients').value,
+    mainIngredients: document.getElementById('mainIngredients').value,
+    specialIngredients: document.getElementById('specialIngredients').value,
+    finalUsage: document.getElementById('finalUsage').value,
+    packagingUnit: document.getElementById('packagingUnit').value,
+    packagingMaterial: document.getElementById('packagingMaterial').value,
+    
+    // 파일 업로드
+    bomFile: document.getElementById('bomFile').files[0]?.name || '',
+    nutritionFile: document.getElementById('nutritionFile').files[0]?.name || '',
+    processFile: document.getElementById('processFile').files[0]?.name || '',
+    productInfoFile: document.getElementById('productInfoFile').files[0]?.name || '',
+    
+    modifiedFields: Array.from(modifiedFields)
+  };
+  
+  // 세션에 데이터 저장
+  sessionStorage.setItem('hs_form_data', JSON.stringify(formData));
+  
+  // HS 코드 분류 API 호출을 위한 제품 정보 구성
+  const productInfo = {
+    name: formData.productName,
+    description: `${formData.foodType} - ${formData.processingState} - ${formData.cookingStatus}`,
+    ingredients: formData.allIngredients,
+    main_ingredients: formData.mainIngredients,
+    special_ingredients: formData.specialIngredients,
+    processing_state: formData.processingState,
+    cooking_status: formData.cookingStatus,
+    final_usage: formData.finalUsage,
+    packaging_unit: formData.packagingUnit,
+    packaging_material: formData.packagingMaterial,
+    food_type: formData.foodType,
+    company_name: formData.companyName,
+    quantity: formData.quantity,
+    export_country: formData.exportCountry
+  };
+  
+  fetch('/api/hs-classification/classify', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      product_info: productInfo
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      // HS 코드 분류 결과를 세션에 저장
+      sessionStorage.setItem('hs_classification_result', JSON.stringify(data.data));
+      
+      // 다음 페이지로 이동
+      window.location.href = '/hs-classification/result';
+    } else {
+      alert('HS 코드 분류에 실패했습니다: ' + data.message);
+      // 로딩 상태 해제
+      generateBtn.disabled = false;
+      loadingSpinner.style.display = 'none';
+      generateBtn.textContent = '🏷️ HS 코드 생성';
+    }
+  })
+  .catch(error => {
+    console.error('HS 코드 분류 오류:', error);
+    alert('HS 코드 분류 중 오류가 발생했습니다. 다시 시도해주세요.');
+    // 로딩 상태 해제
+    generateBtn.disabled = false;
+    loadingSpinner.style.display = 'none';
+    generateBtn.textContent = '🏷️ HS 코드 생성';
+  });
+}
+
+// 필드 변경 감지
+document.querySelectorAll('input, textarea, select').forEach(field => {
+  field.addEventListener('change', function() {
+    if (this.value.trim() !== '') {
+      markAsModified(this);
+    }
+  });
+});
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,2783 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}라벨/서류/준수성 분석 - EasyTrax{% endblock %}
+
+{% block content %}
+<!-- LB_06: 라벨/서류/준수성 분석 통합 페이지 -->
+
+<div class="container mt-4">
+    <!-- 페이지 헤더 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-3">
+                <a href="/" class="btn btn-outline-secondary me-3">
+                    <i class="fas fa-arrow-left me-2"></i>홈으로
+                </a>
+                <div>
+                    <h1 class="h3 fw-bold text-primary mb-1">
+                        <i class="fas fa-file-alt me-2"></i>
+                        라벨/서류/준수성 분석
+                    </h1>
+                    <p class="text-white mb-0">영양성분표, 상업송장 생성 및 규제 준수성 검사</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 워크플로우 탭 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="workflowTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="label-tab" data-bs-toggle="tab" 
+                            data-bs-target="#label-pane" type="button" role="tab">
+                        <i class="fas fa-tag me-2"></i>
+                        라벨 생성
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="document-tab" data-bs-toggle="tab" 
+                            data-bs-target="#document-pane" type="button" role="tab">
+                        <i class="fas fa-file-invoice me-2"></i>
+                        서류 생성
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="compliance-tab" data-bs-toggle="tab" 
+                            data-bs-target="#compliance-pane" type="button" role="tab">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        준수성 분석
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 탭 콘텐츠 -->
+    <div class="tab-content" id="workflowTabContent">
+        <!-- 라벨 생성 워크플로우 -->
+        <div class="tab-pane fade show active" id="label-pane" role="tabpanel">
+            <div class="workflow-section">
+                <div class="workflow-title text-dark fw-bold">
+                    <i class="fas fa-tag"></i>
+                    라벨 생성 워크플로우
+                </div>
+                
+                <!-- Step 1: 파일 업로드 -->
+                <div class="step-section" id="label-step-1">
+                    <h5 class="fw-bold mb-3 text-dark">
+                        <span class="badge bg-primary me-2">1</span>
+                        기초 자료 파일 업로드
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-upload fa-3x text-primary mb-3"></i>
+                                    <h6 class="fw-bold">제품 정보 파일 업로드</h6>
+                                    <p class="text-muted small mb-3">
+                                        영양성분표, 제품 사양서, 라벨 이미지 등을 업로드하세요
+                                    </p>
+                                    
+                                    <form id="label-upload-form" enctype="multipart/form-data">
+                                        <div class="mb-3">
+                                            <input type="file" class="form-control" id="label-file-input" 
+                                                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
+                                        </div>
+                                        <div class="d-grid gap-2">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-upload me-2"></i>파일 업로드
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary" data-skip-type="label">
+                                                <i class="fas fa-edit me-2"></i>파일 없이 진행
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="fw-bold mb-3">업로드 가이드</h6>
+                                    <ul class="list-unstyled small">
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>영양성분표</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>제품 사양서</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>라벨 이미지</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>성분 목록</li>
+                                    </ul>
+                                    
+                                    <div class="alert alert-info mt-3">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <small>파일이 없어도 "파일 없이 진행" 버튼을 클릭하여 수기 입력으로 라벨을 생성할 수 있습니다.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: 정보 수정 -->
+                <div class="step-section d-none" id="label-step-2">
+                    <h5 class="fw-bold mb-3" style="color: #000;">
+                        <span class="badge bg-primary me-2">2</span>
+                        AI 추출 결과 검토 및 수정
+                    </h5>
+                    
+                    <div id="label-edit-content">
+                        <!-- 동적으로 로드됨 -->
+                    </div>
+                </div>
+
+                <!-- Step 3: 라벨 생성 -->
+                <div class="step-section d-none" id="label-step-3">
+                    <h5 class="fw-bold mb-3" style="color: black !important;">
+                        <span class="badge bg-primary me-2">3</span>
+                        규정 준수 라벨 생성
+                    </h5>
+                    
+                    <div id="label-generate-content">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="fw-bold mb-0">생성된 영양성분 라벨</h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                        <h6>nutrition_label.pdf</h6>
+                                        <p class="text-muted small">영양성분표가 PDF로 생성되었습니다.</p>
+                                        <button class="btn btn-success" data-action="download-label" data-download-url="/api/download/nutrition_label.pdf" data-filename="nutrition_label.pdf">
+                                            <i class="fas fa-download me-2"></i>다운로드
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 서류 생성 워크플로우 -->
+        <div class="tab-pane fade" id="document-pane" role="tabpanel">
+            <div class="workflow-section">
+                <div class="workflow-title text-dark fw-bold">
+                    <i class="fas fa-file-invoice"></i>
+                    서류 생성 워크플로우
+                </div>
+                
+                <!-- Step 1: 파일 업로드 -->
+                <div class="step-section" id="document-step-1">
+                    <h5 class="fw-bold mb-3 text-dark">
+                        <span class="badge bg-info me-2">1</span>
+                        거래 관련 파일 업로드
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-upload fa-3x text-info mb-3"></i>
+                                    <h6 class="fw-bold">거래 정보 파일 업로드</h6>
+                                    <p class="text-muted small mb-3">
+                                        계약서, 견적서, 거래 내역 등을 업로드하세요
+                                    </p>
+                                    
+                                    <form id="document-upload-form" enctype="multipart/form-data">
+                                        <div class="mb-3">
+                                            <input type="file" class="form-control" id="document-file-input" 
+                                                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
+                                        </div>
+                                        <div class="d-grid gap-2">
+                                            <button type="submit" class="btn btn-info">
+                                                <i class="fas fa-upload me-2"></i>파일 업로드
+                                            </button>
+                                            <button type="button" class="btn btn-outline-info" data-skip-type="document">
+                                                <i class="fas fa-edit me-2"></i>파일 없이 진행
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="fw-bold mb-3">업로드 가이드</h6>
+                                    <ul class="list-unstyled small">
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>계약서</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>견적서</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>거래 내역</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>송장 정보</li>
+                                    </ul>
+                                    
+                                    <div class="alert alert-info mt-3">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <small>파일이 없어도 "파일 없이 진행" 버튼을 클릭하여 수기 입력으로 서류를 생성할 수 있습니다.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: 정보 수정 -->
+                <div class="step-section d-none" id="document-step-2">
+                    <h5 class="fw-bold mb-3" style="color: #000;">
+                        <span class="badge bg-info me-2">2</span>
+                        거래 정보 추출 및 수정
+                    </h5>
+                    
+                    <div id="document-edit-content">
+                        <!-- 동적으로 로드됨 -->
+                    </div>
+                </div>
+
+                <!-- Step 3: 서류 생성 -->
+                <div class="step-section d-none" id="document-step-3">
+                    <h5 class="fw-bold mb-3" style="color: black !important;">
+                        <span class="badge bg-info me-2">3</span>
+                        포장명세서 및 상업송장 생성
+                    </h5>
+                    
+                    <!-- 서류생성 전용 컨테이너 (JavaScript 간섭 없음) -->
+                    <div class="document-cards-container">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            서류가 성공적으로 생성되었습니다!
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="fw-bold mb-0">상업송장</h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                        <h6>commercial_invoice.pdf</h6>
+                                        <p class="text-muted small">상업송장이 PDF로 생성되었습니다.</p>
+                                        <button class="btn btn-primary" data-action="download-document" data-download-url="/api/download/commercial_invoice_20250913_202548.pdf" data-filename="commercial_invoice_20250913_202548.pdf">
+                                            <i class="fas fa-download me-2"></i>다운로드
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="fw-bold mb-0">포장명세서</h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-file-pdf fa-3x text-success mb-3"></i>
+                                        <h6>packing_list.pdf</h6>
+                                        <p class="text-muted small">포장명세서가 PDF로 생성되었습니다.</p>
+                                        <button class="btn btn-primary" data-action="download-document" data-download-url="/api/download/packing_list_20250913_202548.pdf" data-filename="packing_list_20250913_202548.pdf">
+                                            <i class="fas fa-download me-2"></i>다운로드
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="fw-bold mb-0">다음 단계</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="mb-3">서류 생성이 완료되었습니다. 다음 단계를 진행하세요:</p>
+                                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                                            <button class="btn btn-outline-primary" data-action="goto-compliance">
+                                                <i class="fas fa-shield-alt me-2"></i>준수성 분석
+                                            </button>
+                                            <button class="btn btn-outline-secondary" data-action="start-new-document">
+                                                <i class="fas fa-plus me-2"></i>새 서류 생성
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 준수성 분석 -->
+        <div class="tab-pane fade" id="compliance-pane" role="tabpanel">
+            <div class="workflow-section">
+                <div class="workflow-title">
+                    <i class="fas fa-shield-alt"></i>
+                    규제 준수성 분석
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">준수성 검사</h6>
+                                <p class="text-muted mb-3">
+                                    생성된 라벨과 서류의 규제 준수성을 종합적으로 분석합니다.
+                                </p>
+                                
+                                <button class="btn btn-warning complianceCheckBtn" id="complianceCheckBtn" data-action="compliance-check">
+                                    <i class="fas fa-shield-alt me-2"></i>준수성 검사 시작
+                                </button>
+                                
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        라벨이나 서류 생성 없이도 테스트 데이터로 준수성 검사를 시작할 수 있습니다.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">검사 항목</h6>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>라벨링 규정</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>영양성분표</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>원산지 표시</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>인증서 요구사항</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="compliance-result" class="mt-4">
+                    <!-- 준수성 검사 결과가 여기에 표시됨 -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block custom_styles %}
+<style>
+.step-edit-container {
+    margin-top: 2rem;
+}
+
+.edit-step-section {
+    margin-bottom: 2rem;
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card-header {
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+.form-control.is-valid {
+    border-color: #28a745;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2328a745' d='m2.3 6.73.94-.94 1.44-1.44'/%3e%3c/svg%3e");
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 4.6 1.4 1.4 1.4-1.4'/%3e%3c/svg%3e");
+}
+
+.progress {
+    background-color: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+    border-radius: 10px;
+}
+
+.input-group .btn {
+    border-left: 0;
+}
+
+.input-group .form-control:focus + .btn {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.nutrition-field-row {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid #dee2e6;
+}
+
+.nutrition-field-row:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+}
+
+.step-indicator {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.step-indicator::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: #6c757d;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.step-indicator.completed::before {
+    background-color: #28a745;
+    content: '✓';
+}
+
+.step-indicator.current::before {
+    background-color: #007bff;
+    content: '●';
+}
+
+.alert-step {
+    border-left: 4px solid;
+    border-radius: 0 8px 8px 0;
+}
+
+.alert-step.alert-info {
+    border-left-color: #17a2b8;
+}
+
+.alert-step.alert-warning {
+    border-left-color: #ffc107;
+}
+
+.alert-step.alert-success {
+    border-left-color: #28a745;
+}
+
+.btn-step {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn-step::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-step:hover::before {
+    left: 100%;
+}
+
+.smooth-scroll {
+    scroll-behavior: smooth;
+}
+
+@media (max-width: 768px) {
+    .edit-step-section {
+        margin-bottom: 1rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .input-group {
+        flex-direction: column;
+    }
+    
+    .input-group .btn {
+        border-left: 1px solid #ced4da;
+        border-top: 0;
+        margin-top: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block custom_scripts %}
+<script>
+let currentWorkflow = 'label';
+let currentStep = 1;
+let uploadedFiles = {};
+let extractedData = {};
+
+// 유틸리티 함수들
+function showAlert(message, type = 'info') {
+    // Bootstrap alert 생성
+    const alertClass = `alert-${type}`;
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 400px;">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    // 기존 알림 제거
+    $('.alert').remove();
+    
+    // 새 알림 추가
+    $('body').append(alertHtml);
+    
+    // 5초 후 자동 제거
+    setTimeout(() => {
+        $('.alert').fadeOut(500, function() {
+            $(this).remove();
+        });
+    }, 5000);
+    
+    console.log(`[${type.toUpperCase()}] ${message}`);
+}
+
+function showLoading(button) {
+    if (!button) return '';
+    
+    const originalText = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>처리 중...';
+    
+    return originalText;
+}
+
+function hideLoading(button, originalText) {
+    if (!button) return;
+    
+    button.disabled = false;
+    button.innerHTML = originalText;
+}
+
+// 전역 함수들을 먼저 정의 (onclick 속성에서 사용하기 위해)
+window.skipFileUpload = function(type) {
+    // 파일 업로드를 건너뛰고 바로 정보수정 탭으로 이동
+    showAlert('파일 업로드를 건너뛰고 수기 입력으로 진행합니다.', 'info');
+    
+    // 빈 데이터로 extractedData 초기화
+    if (type === 'label') {
+        extractedData.label = {
+            product_name: '',
+            manufacturer: '',
+            origin: '',
+            weight: '',
+            expiry: '',
+            target_country: '중국',
+            allergens: '',
+            storage: '',
+            special_notes: '',
+            certification: '',
+            nutrition_info: []
+        };
+        
+        // 라벨 단계 이동
+        console.log('라벨 파일 없이 진행 - 다음 단계로 이동');
+        $('#label-step-1').addClass('d-none');
+        $('#label-step-2').removeClass('d-none');
+        loadLabelEditStep();
+        
+    } else if (type === 'document') {
+        extractedData.document = {
+            exporter: '',
+            importer: '',
+            terms: 'FOB',
+            target_country: '중국',
+            product: '',
+            quantity: '',
+            price: '',
+            currency: 'USD',
+            origin: '대한민국',
+            hs_code: ''
+        };
+        
+        // 서류 단계 이동
+        console.log('서류 파일 없이 진행 - 다음 단계로 이동');
+        $('#document-step-1').addClass('d-none');
+        $('#document-step-2').removeClass('d-none');
+        loadDocumentEditStep();
+    }
+};
+
+window.startComplianceCheck = function() {
+    console.log('🚀 준수성 검사 시작 버튼 클릭됨');
+    
+    // 1단계: 준수성 분석 탭으로 전환 (Bootstrap 5 최적화)
+    console.log('🔄 탭 전환 시도');
+    let tabSwitched = false;
+    
+    try {
+        // Bootstrap 5 방식 (가장 확실한 방법)
+        const complianceTab = document.querySelector('#compliance-tab');
+        const compliancePane = document.querySelector('#compliance-pane');
+        
+        if (complianceTab && compliancePane) {
+            // 모든 탭 비활성화
+            document.querySelectorAll('#workflowTabs .nav-link').forEach(tab => {
+                tab.classList.remove('active');
+                tab.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('show', 'active');
+            });
+            
+            // 준수성 탭 활성화
+            complianceTab.classList.add('active');
+            complianceTab.setAttribute('aria-selected', 'true');
+            compliancePane.classList.add('show', 'active');
+            
+            console.log('✅ 수동 탭 전환 성공');
+            tabSwitched = true;
+            
+            // Bootstrap Tab API도 함께 사용
+            if (typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                try {
+                    const tabInstance = new bootstrap.Tab(complianceTab);
+                    tabInstance.show();
+                    console.log('✅ Bootstrap Tab API도 성공');
+                } catch (tabError) {
+                    console.log('Bootstrap Tab API 실패 (무시):', tabError);
+                }
+            }
+        }
+    } catch (e) {
+        console.log('탭 전환 실패:', e);
+    }
+    
+    // jQuery 방식으로도 시도 (백업)
+    if (!tabSwitched) {
+        try {
+            $('#compliance-tab').addClass('active').attr('aria-selected', 'true');
+            $('#compliance-pane').addClass('show active');
+            $('#workflowTabs .nav-link').not('#compliance-tab').removeClass('active').attr('aria-selected', 'false');
+            $('.tab-pane').not('#compliance-pane').removeClass('show active');
+            
+            console.log('✅ jQuery 백업 방식 성공');
+            tabSwitched = true;
+        } catch (e2) {
+            console.log('jQuery 백업 방식 실패:', e2);
+        }
+    }
+    
+    if (!tabSwitched) {
+        showAlert('탭 전환에 실패했습니다. 수동으로 준수성 분석 탭을 클릭해주세요.', 'warning');
+        return;
+    }
+    
+    // 현재 워크플로우 업데이트
+    currentWorkflow = 'compliance';
+    
+    // 2단계: 탭 전환 후 잠시 대기 (DOM 업데이트 시간)
+    setTimeout(() => {
+        console.log('🔍 버튼 찾기 시작 (탭 전환 후)');
+        
+        const submitBtn = $('#complianceCheckBtn, .complianceCheckBtn, button[onclick*="startComplianceCheck"]');
+        console.log('🔍 버튼 찾기 결과:', submitBtn.length, '개');
+        
+        if (submitBtn.length === 0) {
+            console.error('❌ 준수성 검사 버튼을 찾을 수 없습니다');
+            showAlert('준수성 검사 버튼을 찾을 수 없습니다. 준수성 분석 탭으로 이동해주세요.', 'warning');
+            return;
+        }
+        
+        // 3단계: 실제 준수성 검사 실행
+        performComplianceCheck(submitBtn);
+        
+    }, 300); // 300ms로 증가 (더 안정적)
+};
+
+// 다른 onclick 함수들도 전역으로 정의
+window.validateField = function(fieldType) {
+    const fieldMap = {
+        'product-name': 'label-product-name',
+        'manufacturer': 'label-manufacturer',
+        'origin': 'label-origin',
+        'weight': 'label-weight',
+        'expiry': 'label-expiry'
+    };
+    
+    const fieldId = fieldMap[fieldType];
+    const field = document.getElementById(fieldId);
+    
+    if (field && field.value.trim()) {
+        // 필드 유효성 검사
+        if (fieldType === 'expiry') {
+            const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+            if (!dateRegex.test(field.value)) {
+                showAlert('유통기한은 YYYY-MM-DD 형식으로 입력해주세요.', 'warning');
+                return;
+            }
+        }
+        
+        // 성공 표시
+        field.classList.add('is-valid');
+        field.classList.remove('is-invalid');
+        showAlert(`${fieldType} 필드가 유효합니다.`, 'success');
+    } else {
+        field.classList.add('is-invalid');
+        field.classList.remove('is-valid');
+        showAlert(`${fieldType} 필드를 입력해주세요.`, 'warning');
+    }
+};
+
+window.addNutritionField = function(name = '', unit = '', amount = '') {
+    const fieldId = Date.now();
+    const fieldHtml = `
+        <div class="row mb-2" id="nutrition-${fieldId}">
+            <div class="col-md-4">
+                <input type="text" class="form-control" placeholder="영양성분명" 
+                       value="${name}" name="nutrition_name_${fieldId}">
+            </div>
+            <div class="col-md-3">
+                <input type="number" class="form-control" placeholder="함량" 
+                       step="0.1" value="${amount}" name="nutrition_amount_${fieldId}">
+            </div>
+            <div class="col-md-3">
+                <input type="text" class="form-control" placeholder="단위" 
+                       value="${unit}" name="nutrition_unit_${fieldId}">
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-outline-danger btn-sm" 
+                        data-remove-nutrition="${fieldId}">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    
+    $('#nutrition-fields').append(fieldHtml);
+};
+
+window.removeNutritionField = function(fieldId) {
+    $(`#nutrition-${fieldId}`).remove();
+};
+
+window.goToPreviousStep = function(type) {
+    if (type === 'label') {
+        $('#label-step-2').addClass('d-none');
+        $('#label-step-1').removeClass('d-none');
+    } else if (type === 'document') {
+        $('#document-step-2').addClass('d-none');
+        $('#document-step-1').removeClass('d-none');
+    }
+};
+
+window.generateLabel = function() {
+    const labelData = {
+        product_name: $('#label-product-name').val(),
+        manufacturer: $('#label-manufacturer').val(),
+        origin: $('#label-origin').val(),
+        weight: $('#label-weight').val(),
+        expiry: $('#label-expiry').val(),
+        target_country: $('#label-target-country').val(),
+        nutrition_info: getNutritionData()
+    };
+    
+    const submitBtn = $('#final-generate-btn');
+    const originalText = showLoading(submitBtn[0]);
+    
+    $.ajax({
+        url: '/api/label-document/generate',
+        type: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify({
+            analysis_type: 'label',
+            extracted_data: labelData,
+            target_country: labelData.target_country || '중국'
+        }),
+        success: function(response) {
+            hideLoading(submitBtn[0], originalText);
+            
+            if (response.success) {
+                showAlert('라벨이 생성되었습니다!', 'success');
+                
+                // 3단계로 이동
+                setTimeout(() => {
+                    $('#label-step-2').addClass('d-none');
+                    $('#label-step-3').removeClass('d-none');
+                    showLabelResult(response.data);
+                }, 1500);
+            } else {
+                showAlert(response.message || '라벨 생성에 실패했습니다.', 'danger');
+            }
+        },
+        error: function(xhr) {
+            hideLoading(submitBtn[0], originalText);
+            const response = JSON.parse(xhr.responseText);
+            showAlert(response.message || '라벨 생성 중 오류가 발생했습니다.', 'danger');
+        }
+    });
+};
+
+window.startNew = function() {
+    location.reload();
+};
+
+window.downloadComplianceReport = function(format = 'json') {
+    // 현재 표시된 준수성 결과 데이터 가져오기
+    const complianceResult = $('#compliance-result');
+    if (complianceResult.length === 0 || !window.lastComplianceData) {
+        showAlert('먼저 준수성 검사를 실행해주세요.', 'warning');
+        return;
+    }
+    
+    const submitBtn = $('button:contains("보고서 다운로드")');
+    const originalText = showLoading(submitBtn[0]);
+    
+    // 보고서 생성 API 호출
+    $.ajax({
+        url: '/api/label-document/compliance-report',
+        type: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify({
+            report_data: window.lastComplianceData,
+            format: format
+        }),
+        success: function(response) {
+            hideLoading(submitBtn[0], originalText);
+            
+            if (response.success) {
+                showAlert('보고서가 생성되었습니다. 다운로드를 시작합니다.', 'success');
+                
+                // 파일 다운로드
+                const downloadUrl = response.data.download_url;
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.download = response.data.filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+            } else {
+                showAlert(response.message || '보고서 생성에 실패했습니다.', 'danger');
+            }
+        },
+        error: function(xhr, status, error) {
+            hideLoading(submitBtn[0], originalText);
+            console.error('보고서 생성 오류:', {
+                status: xhr.status,
+                responseText: xhr.responseText,
+                error: error
+            });
+            
+            let errorMessage = '보고서 생성 중 오류가 발생했습니다.';
+            try {
+                if (xhr.responseText) {
+                    const response = JSON.parse(xhr.responseText);
+                    errorMessage = response.message || errorMessage;
+                }
+            } catch (e) {
+                errorMessage = `서버 오류 (${xhr.status}): ${error}`;
+            }
+            
+            showAlert(errorMessage, 'danger');
+        }
+    });
+};
+
+$(document).ready(function() {
+    // 수기 입력 초기화
+    initializeManualInput();
+    
+    // 탭 변경 이벤트 (Bootstrap 5 호환)
+    $('#workflowTabs button').on('click', function(e) {
+        e.preventDefault();
+        
+        const tabId = $(this).attr('id');
+        const targetPane = $(this).attr('data-bs-target');
+        
+        console.log('탭 클릭됨:', tabId, targetPane);
+        
+        // 현재 워크플로우 설정
+        if (tabId === 'label-tab') {
+            currentWorkflow = 'label';
+            currentStep = 1;
+        } else if (tabId === 'document-tab') {
+            currentWorkflow = 'document';
+            currentStep = 1;
+        } else if (tabId === 'compliance-tab') {
+            currentWorkflow = 'compliance';
+        }
+        
+        // Bootstrap 5 방식으로 탭 전환
+        try {
+            // 기존 활성 탭 제거
+            $('#workflowTabs .nav-link').removeClass('active');
+            $('.tab-pane').removeClass('show active');
+            
+            // 새 탭 활성화
+            $(this).addClass('active');
+            $(targetPane).addClass('show active');
+            
+            console.log('탭 전환 완료:', tabId);
+            
+            // Bootstrap Tab 인스턴스로도 시도
+            if (typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                const tabTrigger = new bootstrap.Tab(this);
+                tabTrigger.show();
+            }
+        } catch (error) {
+            console.error('탭 전환 오류:', error);
+        }
+    });
+    
+    // Bootstrap 5 탭 이벤트 리스너
+    $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        const targetPane = e.target.getAttribute('data-bs-target');
+        console.log('Bootstrap 탭 전환 완료:', targetPane);
+    });
+    
+    // ===== 새로 추가된 이벤트 리스너들 =====
+    
+    // 준수성 검사 버튼 이벤트
+    $('#complianceCheckBtn').on('click', function(e) {
+        e.preventDefault();
+        console.log('준수성 검사 버튼 클릭됨 (이벤트 리스너)');
+        if (typeof window.startComplianceCheck === 'function') {
+            window.startComplianceCheck();
+        } else {
+            showAlert('준수성 검사 기능을 불러올 수 없습니다. 페이지를 새로고침해주세요.', 'danger');
+        }
+    });
+    
+    // 파일 없이 진행 버튼들 이벤트
+    $('button[data-skip-type]').on('click', function(e) {
+        e.preventDefault();
+        const skipType = $(this).attr('data-skip-type');
+        console.log('파일 없이 진행 버튼 클릭됨:', skipType);
+        if (typeof window.skipFileUpload === 'function') {
+            window.skipFileUpload(skipType);
+        } else {
+            showAlert('파일 없이 진행 기능을 불러올 수 없습니다. 페이지를 새로고침해주세요.', 'danger');
+        }
+    });
+    
+    // 보고서 다운로드 버튼들 이벤트
+    $('a[data-download-format]').on('click', function(e) {
+        e.preventDefault();
+        const format = $(this).attr('data-download-format');
+        console.log('보고서 다운로드 버튼 클릭됨:', format);
+        if (typeof window.downloadComplianceReport === 'function') {
+            window.downloadComplianceReport(format);
+        } else {
+            showAlert('보고서 다운로드 기능을 불러올 수 없습니다. 페이지를 새로고침해주세요.', 'danger');
+        }
+    });
+    
+    // 필드 검증 버튼들 이벤트
+    $(document).on('click', 'button[data-validate-field]', function(e) {
+        e.preventDefault();
+        const fieldType = $(this).attr('data-validate-field');
+        console.log('필드 검증 버튼 클릭됨:', fieldType);
+        if (typeof window.validateField === 'function') {
+            window.validateField(fieldType);
+        } else {
+            showAlert('필드 검증 기능을 불러올 수 없습니다.', 'warning');
+        }
+    });
+    
+    // 라벨 생성 버튼 이벤트
+    $(document).on('click', 'button[data-action="generate-label"]', function(e) {
+        e.preventDefault();
+        console.log('라벨 생성 버튼 클릭됨');
+        if (typeof window.generateLabel === 'function') {
+            window.generateLabel();
+        } else {
+            showAlert('라벨 생성 기능을 불러올 수 없습니다.', 'danger');
+        }
+    });
+    
+    // 새로 시작 버튼들 이벤트
+    $(document).on('click', 'button[data-action="start-new"]', function(e) {
+        e.preventDefault();
+        console.log('새로 시작 버튼 클릭됨');
+        if (typeof window.startNew === 'function') {
+            window.startNew();
+        } else {
+            location.reload();
+        }
+    });
+    
+    // 이전 단계 버튼들 이벤트
+    $(document).on('click', 'button[onclick*="goToPreviousStep"]', function(e) {
+        e.preventDefault();
+        console.log('이전 단계 버튼 클릭됨');
+        const onclick = $(this).attr('onclick');
+        const match = onclick.match(/goToPreviousStep\('(.+?)'\)/);
+        if (match && typeof window.goToPreviousStep === 'function') {
+            window.goToPreviousStep(match[1]);
+        }
+    });
+    
+    // 영양성분 추가 버튼 이벤트
+    $(document).on('click', 'button[data-action="add-nutrition"]', function(e) {
+        e.preventDefault();
+        console.log('영양성분 추가 버튼 클릭됨');
+        if (typeof window.addNutritionField === 'function') {
+            window.addNutritionField();
+        } else {
+            showAlert('영양성분 추가 기능을 불러올 수 없습니다.', 'warning');
+        }
+    });
+    
+    // 이전 단계 버튼들 이벤트 (새 방식)
+    $(document).on('click', 'button[data-previous-step]', function(e) {
+        e.preventDefault();
+        const stepType = $(this).attr('data-previous-step');
+        console.log('이전 단계 버튼 클릭됨:', stepType);
+        if (typeof window.goToPreviousStep === 'function') {
+            window.goToPreviousStep(stepType);
+        } else {
+            showAlert('이전 단계 기능을 불러올 수 없습니다.', 'warning');
+        }
+    });
+    
+    // 준수성 탭으로 이동 버튼들 이벤트
+    $(document).on('click', 'button[data-action="goto-compliance"]', function(e) {
+        e.preventDefault();
+        console.log('준수성 탭으로 이동 버튼 클릭됨');
+        // Bootstrap 탭 전환
+        try {
+            $('#compliance-tab').click();
+        } catch (error) {
+            console.error('탭 전환 오류:', error);
+            showAlert('준수성 탭으로 이동할 수 없습니다.', 'warning');
+        }
+    });
+    
+    // 영양성분 삭제 버튼들 이벤트 (동적으로 생성되는 버튼)
+    $(document).on('click', 'button[data-remove-nutrition]', function(e) {
+        e.preventDefault();
+        const fieldId = $(this).attr('data-remove-nutrition');
+        console.log('영양성분 삭제 버튼 클릭됨:', fieldId);
+        if (typeof window.removeNutritionField === 'function') {
+            window.removeNutritionField(fieldId);
+        } else {
+            $(`#nutrition-${fieldId}`).remove();
+        }
+    });
+    
+    // 수기 입력 영양성분 삭제 버튼들 이벤트
+    $(document).on('click', 'button[data-remove-manual-nutrition]', function(e) {
+        e.preventDefault();
+        const fieldId = $(this).attr('data-remove-manual-nutrition');
+        console.log('수기 입력 영양성분 삭제 버튼 클릭됨:', fieldId);
+        if (typeof window.removeManualNutritionField === 'function') {
+            window.removeManualNutritionField(fieldId);
+        } else {
+            $(`#manual-nutrition-${fieldId}`).remove();
+        }
+    });
+    
+    // 라벨 업로드 폼
+    $('#label-upload-form').on('submit', function(e) {
+        e.preventDefault();
+        uploadFiles('label');
+    });
+    
+    // 서류 업로드 폼
+    $('#document-upload-form').on('submit', function(e) {
+        e.preventDefault();
+        uploadFiles('document');
+    });
+    
+    // 다운로드 버튼 이벤트
+    $(document).on('click', 'button[data-action="download-label"], button[data-action="download-document"]', function(e) {
+        e.preventDefault();
+        const downloadUrl = $(this).attr('data-download-url');
+        const filename = $(this).attr('data-filename');
+        
+        if (downloadUrl && filename) {
+            console.log('다운로드 시작:', { downloadUrl, filename });
+            
+            // 파일 다운로드
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showAlert('다운로드를 시작합니다.', 'success');
+        } else {
+            showAlert('다운로드 정보가 없습니다.', 'warning');
+        }
+    });
+    
+    // 전체 서류 다운로드 이벤트
+    $(document).on('click', 'button[data-action="download-all-documents"]', function(e) {
+        e.preventDefault();
+        const commercialUrl = $(this).attr('data-commercial-url');
+        const commercialFilename = $(this).attr('data-commercial-filename');
+        const packingUrl = $(this).attr('data-packing-url');
+        const packingFilename = $(this).attr('data-packing-filename');
+        
+        let downloadCount = 0;
+        
+        // 상업송장 다운로드
+        if (commercialUrl && commercialFilename) {
+            const link1 = document.createElement('a');
+            link1.href = commercialUrl;
+            link1.download = commercialFilename;
+            document.body.appendChild(link1);
+            setTimeout(() => {
+                link1.click();
+                document.body.removeChild(link1);
+                downloadCount++;
+            }, 100);
+        }
+        
+        // 포장명세서 다운로드
+        if (packingUrl && packingFilename) {
+            const link2 = document.createElement('a');
+            link2.href = packingUrl;
+            link2.download = packingFilename;
+            document.body.appendChild(link2);
+            setTimeout(() => {
+                link2.click();
+                document.body.removeChild(link2);
+                downloadCount++;
+                
+                if (downloadCount >= 2) {
+                    showAlert('모든 서류 다운로드를 시작합니다.', 'success');
+                }
+            }, 300);
+        }
+        
+        if (!commercialUrl || !packingUrl) {
+            showAlert('일부 파일의 다운로드 정보가 없습니다.', 'warning');
+        }
+    });
+    
+    // onclick 방식은 이제 data-action 방식으로 완전히 대체됨
+    
+    // 전역 오류 처리
+    window.addEventListener('error', function(e) {
+        console.error('❌ 전역 JavaScript 오류:', e.error);
+    });
+});
+
+function uploadFiles(type) {
+    const formData = new FormData();
+    const fileInput = type === 'label' ? '#label-file-input' : '#document-file-input';
+    const files = document.querySelector(fileInput).files;
+    
+    if (files.length === 0) {
+        showAlert('파일을 선택해주세요.', 'warning');
+        return;
+    }
+    
+    // 통합 API에 단일 파일로 전송
+    if (files.length > 0) {
+        formData.append('file', files[0]);  // 'files'가 아닌 'file'로 전송
+    }
+    
+    // 분석 타입 추가
+    formData.append('analysis_type', type);
+    
+    const submitBtn = $(`#${type}-upload-form button[type="submit"]`);
+    const originalText = showLoading(submitBtn[0]);
+    
+    // 통합 업로드 API 사용 (OCR과 자동 생성이 모두 포함됨)
+    $.ajax({
+        url: '/api/label-document/upload',
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+            hideLoading(submitBtn[0], originalText);
+            console.log(`${type} 업로드 및 처리 완료:`, response);
+            
+            if (response.success) {
+                // OCR 추출 데이터 저장
+                if (type === 'label') {
+                    extractedData.label = response.data.extracted_data;
+                } else {
+                    extractedData.document = response.data.extracted_data;
+                }
+                
+                // OCR 처리 완료 - 편집 단계로 이동 (자동 생성 제거)
+                showAlert(response.data.message || 'OCR 분석이 완료되었습니다. 정보를 확인하고 수정한 후 생성 버튼을 눌러주세요.', 'success');
+                
+                setTimeout(() => {
+                    goToNextStep(type);
+                }, 1500);
+                
+            } else {
+                showAlert(response.message || `${type} 처리에 실패했습니다.`, 'danger');
+            }
+        },
+        error: function(xhr) {
+            hideLoading(submitBtn[0], originalText);
+            console.error(`${type} 처리 오류:`, xhr);
+            try {
+                const response = JSON.parse(xhr.responseText);
+                showAlert(response.message || `${type} 처리 중 오류가 발생했습니다.`, 'danger');
+            } catch (e) {
+                showAlert(`${type} 처리 중 오류가 발생했습니다.`, 'danger');
+            }
+        }
+    });
+}
+
+function goToNextStep(type) {
+    if (type === 'label') {
+        $('#label-step-1').addClass('d-none');
+        $('#label-step-2').removeClass('d-none');
+        loadLabelEditStep();
+    } else if (type === 'document') {
+        $('#document-step-1').addClass('d-none');
+        $('#document-step-2').removeClass('d-none');
+        loadDocumentEditStep();
+    }
+}
+
+
+function loadLabelEditStep() {
+    const editHtml = `
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-robot me-2"></i>
+                    AI가 파일에서 영양성분 정보를 추출했습니다. 아래 내용을 단계별로 확인하고 수정해주세요.
+                </div>
+            </div>
+        </div>
+        
+        <!-- 단계별 수정 섹션 -->
+        <div class="step-edit-container">
+            <!-- Step 2-1: 기본 정보 수정 -->
+            <div class="edit-step-section" id="edit-step-1">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Step 2-1: 기본 정보 확인 및 수정
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form id="basic-info-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold" style="color: #000;">제품명 <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="label-product-name" 
+                                                   value="${extractedData.label?.product_name?.value || ''}" required>
+                                            <button type="button" class="btn btn-outline-secondary" data-validate-field="product-name">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">OCR로 추출된 제품명입니다. 필요시 수정하세요.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold" style="color: #000;">제조사</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="label-manufacturer" 
+                                                   value="${extractedData.label?.manufacturer?.value || ''}">
+                                            <button type="button" class="btn btn-outline-secondary" data-validate-field="manufacturer">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">제조사 정보를 확인하고 수정하세요.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">원산지</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="label-origin" 
+                                                   value="${extractedData.label?.origin?.value || ''}">
+                                            <button type="button" class="btn btn-outline-secondary" data-validate-field="origin">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">원산지 정보를 확인하고 수정하세요.</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">중량/용량</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="label-weight" 
+                                                   value="${extractedData.label?.net_weight?.value || ''}">
+                                            <button type="button" class="btn btn-outline-secondary" data-validate-field="weight">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">제품의 중량 또는 용량을 입력하세요.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">유통기한</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="label-expiry" 
+                                                   value="${extractedData.label?.expiry_date?.value || ''}">
+                                            <button type="button" class="btn btn-outline-secondary" data-validate-field="expiry">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">유통기한을 YYYY-MM-DD 형식으로 입력하세요.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">수출 대상국 <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="label-target-country">
+                                            <option value="중국" ${extractedData.label?.target_country === '중국' ? 'selected' : ''}>중국</option>
+                                            <option value="미국" ${extractedData.label?.target_country === '미국' ? 'selected' : ''}>미국</option>
+                                        </select>
+                                        <div class="form-text">수출 대상국을 선택하세요.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 2-2: 영양성분 정보 수정 -->
+            <div class="edit-step-section" id="edit-step-2">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fas fa-apple-alt me-2"></i>
+                            Step 2-2: 영양성분 정보 확인 및 수정
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            영양성분 정보는 수출국 규정에 따라 필수 항목이 다를 수 있습니다. 각 항목을 확인하고 수정하세요.
+                        </div>
+                        
+                        <div id="nutrition-fields">
+                            <!-- 영양성분 필드들이 동적으로 추가됨 -->
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-action="add-nutrition">
+                                <i class="fas fa-plus me-2"></i>영양성분 추가
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 2-3: 추가 정보 수정 -->
+            <div class="edit-step-section" id="edit-step-3">
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            Step 2-3: 추가 정보 및 특수 표시사항
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form id="additional-info-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">알레르기 유발 성분</label>
+                                        <textarea class="form-control" id="label-allergens" rows="3" 
+                                                  placeholder="알레르기 유발 성분이 있다면 입력하세요">${extractedData.label?.allergen_info?.value || ''}</textarea>
+                                        <div class="form-text">알레르기 유발 성분을 명시하세요.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">보관 방법</label>
+                                        <input type="text" class="form-control" id="label-storage" 
+                                               value="${extractedData.label?.storage?.value || ''}" 
+                                               placeholder="예: 서늘하고 건조한 곳에 보관">
+                                        <div class="form-text">제품 보관 방법을 입력하세요.</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">특수 표시사항</label>
+                                        <textarea class="form-control" id="label-special-notes" rows="3" 
+                                                  placeholder="특수 표시사항이 있다면 입력하세요">${extractedData.label?.special_notes?.value || ''}</textarea>
+                                        <div class="form-text">수출국별 특수 요구사항을 입력하세요.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">인증 정보</label>
+                                        <input type="text" class="form-control" id="label-certification" 
+                                               value="${extractedData.label?.certification?.value || ''}" 
+                                               placeholder="예: HACCP, ISO22000">
+                                        <div class="form-text">관련 인증 정보를 입력하세요.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 최종 검토 및 생성 -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fas fa-clipboard-check me-2"></i>
+                            최종 검토 및 라벨 생성
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div id="final-review-content">
+                                    <p class="text-muted">입력한 정보를 바탕으로 라벨을 바로 생성할 수 있습니다.</p>
+                                    <div class="progress mb-3" style="height: 25px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 0%" id="edit-progress-bar">
+                                            <span id="edit-progress-text">0% 완료</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-outline-secondary" data-previous-step="label">
+                                        <i class="fas fa-arrow-left me-2"></i>이전 단계
+                                    </button>
+                                    <button type="button" class="btn btn-primary" id="final-generate-btn" data-action="generate-label">
+                                        <i class="fas fa-magic me-2"></i>라벨 생성
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#label-edit-content').html(editHtml);
+    
+    // 영양성분 필드 초기화
+    initializeNutritionFields();
+    
+    // 진행률 업데이트
+    updateEditProgress();
+    
+    // 세션 데이터 불러오기
+    loadSessionData();
+}
+
+function loadDocumentEditStep() {
+    const editHtml = `
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-robot me-2"></i>
+                    ${extractedData.document && Object.keys(extractedData.document).some(key => extractedData.document[key]) 
+                        ? 'AI가 파일에서 거래 정보를 추출했습니다. 아래 내용을 확인하고 수정해주세요.'
+                        : '수기 입력으로 거래 정보를 입력해주세요. 모든 필수 항목을 정확히 입력하세요.'}
+                </div>
+            </div>
+        </div>
+        
+        <form id="document-edit-form">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">수출자 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="doc-exporter" 
+                               value="${extractedData.document?.exporter || ''}" 
+                               placeholder="수출자 회사명을 입력하세요" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">수입자 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="doc-importer" 
+                               value="${extractedData.document?.importer || ''}"
+                               placeholder="수입자 회사명을 입력하세요" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">수출 대상국 <span class="text-danger">*</span></label>
+                        <select class="form-select" id="doc-target-country" required>
+                            <option value="중국" ${extractedData.document?.target_country === '중국' ? 'selected' : ''}>중국</option>
+                            <option value="미국" ${extractedData.document?.target_country === '미국' ? 'selected' : ''}>미국</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">거래 조건</label>
+                        <select class="form-select" id="doc-terms">
+                            <option value="FOB" ${extractedData.document?.terms === 'FOB' ? 'selected' : ''}>FOB</option>
+                            <option value="CIF" ${extractedData.document?.terms === 'CIF' ? 'selected' : ''}>CIF</option>
+                            <option value="EXW" ${extractedData.document?.terms === 'EXW' ? 'selected' : ''}>EXW</option>
+                            <option value="CFR" ${extractedData.document?.terms === 'CFR' ? 'selected' : ''}>CFR</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">상품명 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="doc-product" 
+                               value="${extractedData.document?.product || ''}"
+                               placeholder="수출 상품명을 입력하세요" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">수량 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="doc-quantity" 
+                               value="${extractedData.document?.quantity || ''}"
+                               placeholder="예: 1000개, 500박스" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">단가 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="doc-price" 
+                                   value="${extractedData.document?.price || ''}"
+                                   placeholder="단가를 입력하세요" required>
+                            <select class="form-select" id="doc-currency" style="max-width: 100px;">
+                                <option value="USD" ${extractedData.document?.currency === 'USD' ? 'selected' : ''}>USD</option>
+                                <option value="EUR" ${extractedData.document?.currency === 'EUR' ? 'selected' : ''}>EUR</option>
+                                <option value="JPY" ${extractedData.document?.currency === 'JPY' ? 'selected' : ''}>JPY</option>
+                                <option value="CNY" ${extractedData.document?.currency === 'CNY' ? 'selected' : ''}>CNY</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">HS코드</label>
+                        <input type="text" class="form-control" id="doc-hs-code" 
+                               value="${extractedData.document?.hs_code || ''}"
+                               placeholder="예: 1902.30.00">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">원산지</label>
+                        <input type="text" class="form-control" id="doc-origin" 
+                               value="${extractedData.document?.origin || '대한민국'}"
+                               placeholder="원산지를 입력하세요">
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #000;">거래일자</label>
+                        <input type="date" class="form-control" id="doc-trade-date" 
+                               value="${extractedData.document?.trade_date || ''}">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" data-previous-step="document">
+                            <i class="fas fa-arrow-left me-2"></i>이전 단계
+                        </button>
+                        <button type="submit" class="btn btn-info">
+                            <i class="fas fa-file-invoice me-2"></i>서류 생성
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    `;
+    
+    $('#document-edit-content').html(editHtml);
+    
+    // 편집 폼 제출 처리
+    $('#document-edit-form').on('submit', function(e) {
+        e.preventDefault();
+        generateDocument();
+    });
+}
+
+
+function generateDocument() {
+    const documentData = {
+        exporter: $('#doc-exporter').val(),
+        importer: $('#doc-importer').val(),
+        terms: $('#doc-terms').val(),
+        product: $('#doc-product').val(),
+        quantity: $('#doc-quantity').val(),
+        price: $('#doc-price').val(),
+        target_country: $('#doc-target-country').val() || '중국'
+    };
+    
+    const submitBtn = $('#document-edit-form button[type="submit"]');
+    const originalText = showLoading(submitBtn[0]);
+    
+    $.ajax({
+        url: '/api/label-document/generate',
+        type: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify({
+            analysis_type: 'document',
+            extracted_data: documentData,
+            target_country: documentData.target_country
+        }),
+        success: function(response) {
+            hideLoading(submitBtn[0], originalText);
+            
+            if (response.success) {
+                showAlert('서류가 생성되었습니다!', 'success');
+                
+                // 3단계로 이동
+                setTimeout(() => {
+                    $('#document-step-2').addClass('d-none');
+                    $('#document-step-3').removeClass('d-none');
+                    showDocumentResult(response.data);
+                }, 1500);
+            } else {
+                showAlert(response.message || '서류 생성에 실패했습니다.', 'danger');
+            }
+        },
+        error: function(xhr) {
+            hideLoading(submitBtn[0], originalText);
+            const response = JSON.parse(xhr.responseText);
+            showAlert(response.message || '서류 생성 중 오류가 발생했습니다.', 'danger');
+        }
+    });
+}
+
+
+function performComplianceCheck(submitBtn) {
+    
+    console.log('✅ 버튼 찾기 성공, 로딩 상태 설정 중');
+    
+    const originalText = showLoading(submitBtn[0]);
+    
+    // 기본 데이터 구조 준비 (데이터가 없어도 검사 가능하도록)
+    const labelData = extractedData.label || {
+        product_name: 'Test Product',
+        manufacturer: 'Test Manufacturer',
+        origin: 'Korea',
+        target_country: 'China',
+        allergens: '',
+        nutrition_info: [
+            { name: 'Calories', amount: 100, unit: 'kcal' },
+            { name: 'Carbohydrates', amount: 20, unit: 'g' },
+            { name: 'Protein', amount: 5, unit: 'g' }
+        ]
+    };
+    
+    const documentData = extractedData.document || {
+        exporter: 'Test Exporter',
+        importer: 'Test Importer',
+        product: 'Test Product',
+        target_country: 'China',
+        hs_code: '1902.30.00',
+        quantity: '100 units',
+        price: '10.00'
+    };
+    
+    // 현재 선택된 대상 국가 확인
+    const targetCountry = $('#label-target-country').val() || 
+                         $('#doc-target-country').val() || 
+                         labelData.target_country || 
+                         documentData.target_country || 
+                         'China';
+    
+    console.log('준수성 검사 데이터:', {
+        labelData: labelData,
+        documentData: documentData,
+        targetCountry: targetCountry
+    });
+    
+    // 즉시 검사 시작 메시지 표시
+    showAlert('준수성 검사를 시작합니다...', 'info');
+    
+    console.log('AJAX 요청 시작 - URL:', '/api/label-document/compliance-check');
+    console.log('전송 데이터:', {
+        document_data: {
+            label: labelData,
+            document: documentData
+        },
+        target_country: targetCountry,
+        analysis_type: 'compliance'
+    });
+    
+    // 바로 준수성 검사 API 호출
+    $.ajax({
+        url: '/api/label-document/compliance-check',
+        type: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify({
+            document_data: {
+                label: labelData,
+                document: documentData
+            },
+            target_country: targetCountry,
+            analysis_type: 'compliance'
+        }),
+        timeout: 30000, // 30초 타임아웃
+        beforeSend: function() {
+            console.log('📤 AJAX 요청 전송 시작');
+        },
+        success: function(response) {
+            console.log('✅ AJAX 요청 성공!');
+            hideLoading(submitBtn[0], originalText);
+            console.log('준수성 검사 성공 응답:', response);
+            
+            if (response && response.success) {
+                console.log('✅ 응답 success = true, 결과 처리 시작');
+                console.log('📋 응답 데이터 구조:', Object.keys(response));
+                showAlert('준수성 분석이 완료되었습니다!', 'success');
+                
+                // 준수성 분석 탭으로 이동 (결과 표시 전)
+                console.log('🔄 준수성 분석 탭으로 전환 시도');
+                try {
+                    // Bootstrap 5 방식과 jQuery 방식 모두 시도
+                    const tabTrigger = new bootstrap.Tab(document.querySelector('#compliance-tab'));
+                    tabTrigger.show();
+                } catch (e) {
+                    console.log('Bootstrap 5 방식 실패, jQuery 방식 시도');
+                    $('#compliance-tab').tab('show');
+                }
+                
+                // 약간의 지연 후 결과 표시 (탭 전환이 완료된 후)
+                console.log('⏳ 200ms 지연 후 결과 표시 예정');
+                setTimeout(() => {
+                    console.log('📊 showComplianceResult 호출 시작');
+                    if (response.data) {
+                        console.log('📄 응답 데이터 확인됨:', Object.keys(response.data));
+                        try {
+                            showComplianceResult(response.data);
+                            console.log('✅ showComplianceResult 완료');
+                        } catch (error) {
+                            console.error('❌ showComplianceResult 오류:', error);
+                            showAlert('결과 표시 중 오류가 발생했습니다.', 'warning');
+                        }
+                    } else {
+                        console.error('❌ 응답 데이터가 없습니다');
+                        showAlert('응답 데이터가 올바르지 않습니다.', 'warning');
+                    }
+                }, 300);
+            } else {
+                console.error('❌ 응답 success = false:', response.message);
+                showAlert(response.message || '준수성 검사에 실패했습니다.', 'danger');
+                console.error('준수성 검사 실패:', response);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('❌ AJAX 요청 실패!');
+            hideLoading(submitBtn[0], originalText);
+            console.error('준수성 검사 AJAX 오류:', {
+                status: xhr.status,
+                statusText: xhr.statusText,
+                responseText: xhr.responseText,
+                error: error,
+                readyState: xhr.readyState
+            });
+            
+            let errorMessage = '준수성 검사 중 오류가 발생했습니다.';
+            
+            if (xhr.status === 0) {
+                errorMessage = '서버에 연결할 수 없습니다. 네트워크 연결을 확인해주세요.';
+            } else if (xhr.status === 404) {
+                errorMessage = 'API 엔드포인트를 찾을 수 없습니다.';
+            } else if (xhr.status === 500) {
+                errorMessage = '서버 내부 오류가 발생했습니다.';
+            } else {
+                try {
+                    if (xhr.responseText) {
+                        const response = JSON.parse(xhr.responseText);
+                        errorMessage = response.message || errorMessage;
+                    }
+                } catch (parseError) {
+                    console.error('응답 파싱 오류:', parseError);
+                    errorMessage = `서버 오류 (${xhr.status}): ${error}`;
+                }
+            }
+            
+            showAlert(errorMessage, 'danger');
+        }
+    });
+}
+
+function showComplianceResult(data) {
+    console.log('🔍 준수성 결과 표시 시작:', data);
+    
+    // 데이터 유효성 검사
+    if (!data) {
+        console.error('❌ 데이터가 null 또는 undefined입니다');
+        showAlert('결과 데이터가 없습니다.', 'danger');
+        return;
+    }
+    
+    // 전역 변수에 데이터 저장 (보고서 다운로드용)
+    window.lastComplianceData = data;
+    
+    // 기본값 설정
+    const safeData = {
+        overall_score: data.overall_score || 0,
+        risk_level: data.risk_level || 'HIGH',
+        estimated_completion_time: data.estimated_completion_time || '알 수 없음',
+        analysis_date: data.analysis_date || new Date().toLocaleString(),
+        target_country: data.target_country || '중국',
+        issues: data.issues || [],
+        recommendations: data.recommendations || [],
+        next_steps: data.next_steps || [],
+        category_scores: data.category_scores || {},
+        analysis_details: data.analysis_details || {}
+    };
+    
+    console.log('📊 안전한 데이터로 변환:', safeData);
+    
+    // 위험도에 따른 색상 설정
+    const riskColor = safeData.risk_level === 'LOW' ? 'success' : 
+                     safeData.risk_level === 'MEDIUM' ? 'warning' : 'danger';
+    const riskText = safeData.risk_level === 'LOW' ? '낮음' : 
+                    safeData.risk_level === 'MEDIUM' ? '보통' : '높음';
+    
+    // 진행률 바 색상
+    const progressColor = safeData.overall_score >= 90 ? 'bg-success' : 
+                         safeData.overall_score >= 75 ? 'bg-warning' : 'bg-danger';
+    
+    const resultHtml = `
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="fw-bold mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    준수성 분석 결과 - ${data.target_country || '중국'}
+                </h5>
+                <small class="text-light">분석 일시: ${data.analysis_date || new Date().toLocaleString()}</small>
+            </div>
+            <div class="card-body">
+                <!-- 전체 점수 및 위험도 -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="display-4 fw-bold text-${riskColor}">${data.overall_score}%</div>
+                            <p class="text-muted mb-0">전체 준수 점수</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="h3 fw-bold text-${riskColor}">
+                                <i class="fas fa-exclamation-triangle me-1"></i>${riskText}
+                            </div>
+                            <p class="text-muted mb-0">위험도</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="h5 fw-bold text-info">${data.estimated_completion_time || '1-2시간'}</div>
+                            <p class="text-muted mb-0">예상 완료 시간</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 진행률 바 -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold">규제 준수도</span>
+                        <span class="badge bg-secondary">${data.overall_score}%</span>
+                    </div>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar ${progressColor}" 
+                             style="width: ${data.overall_score}%" 
+                             aria-valuenow="${data.overall_score}" 
+                             aria-valuemin="0" aria-valuemax="100">
+                            <span class="fw-bold">${data.overall_score}%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 카테고리별 점수 -->
+                ${data.category_scores ? `
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-chart-bar me-2"></i>카테고리별 점수
+                        </h6>
+                        <div class="row">
+                            ${Object.entries(data.category_scores).map(([category, score]) => `
+                                <div class="col-md-4 mb-3">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body text-center py-3">
+                                            <div class="h4 fw-bold text-${score >= 90 ? 'success' : score >= 75 ? 'warning' : 'danger'}">${score}%</div>
+                                            <div class="small text-muted">${category}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <!-- 발견된 문제점 -->
+                ${data.issues && data.issues.length > 0 ? `
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-warning mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>발견된 문제점 (${data.issues.length}개)
+                        </h6>
+                        <div class="list-group">
+                            ${data.issues.map((issue, index) => `
+                                <div class="list-group-item border-start border-${issue.type === 'error' ? 'danger' : 'warning'} border-3">
+                                    <div class="d-flex align-items-start">
+                                        <div class="me-3">
+                                            <i class="fas fa-${issue.type === 'error' ? 'times-circle text-danger' : 'exclamation-triangle text-warning'} fa-lg"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="mb-1 fw-bold">${issue.message}</h6>
+                                                    <p class="mb-1 text-muted">${issue.recommendation}</p>
+                                                    ${issue.category ? `<span class="badge bg-secondary">${issue.category}</span>` : ''}
+                                                </div>
+                                                <span class="badge bg-${issue.type === 'error' ? 'danger' : 'warning'}">${issue.type === 'error' ? '필수' : '권장'}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : `
+                    <div class="alert alert-success mb-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>축하합니다!</strong> 발견된 문제점이 없습니다.
+                    </div>
+                `}
+                
+                <!-- 개선 권장사항 -->
+                ${data.recommendations && data.recommendations.length > 0 ? `
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-success mb-3">
+                            <i class="fas fa-lightbulb me-2"></i>개선 권장사항
+                        </h6>
+                        <div class="list-group">
+                            ${data.recommendations.map((rec, index) => `
+                                <div class="list-group-item border-start border-success border-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-check text-success me-3"></i>
+                                        <span>${rec}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <!-- 다음 단계 -->
+                ${data.next_steps && data.next_steps.length > 0 ? `
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-info mb-3">
+                            <i class="fas fa-tasks me-2"></i>다음 단계
+                        </h6>
+                        <div class="row">
+                            ${data.next_steps.map((step, index) => `
+                                <div class="col-md-4 mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-info me-2">${index + 1}</span>
+                                        <span class="small">${step}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <!-- 분석 상세 정보 -->
+                ${data.analysis_details ? `
+                    <div class="bg-light p-3 rounded">
+                        <h6 class="fw-bold mb-2">
+                            <i class="fas fa-info-circle me-2"></i>분석 상세 정보
+                        </h6>
+                        <div class="row small">
+                            <div class="col-md-6">
+                                <span class="text-muted">라벨 검사:</span> 
+                                <span class="fw-bold ${data.analysis_details.label_checked ? 'text-success' : 'text-muted'}">
+                                    ${data.analysis_details.label_checked ? '완료' : '미실시'}
+                                </span>
+                            </div>
+                            <div class="col-md-6">
+                                <span class="text-muted">서류 검사:</span> 
+                                <span class="fw-bold ${data.analysis_details.document_checked ? 'text-success' : 'text-muted'}">
+                                    ${data.analysis_details.document_checked ? '완료' : '미실시'}
+                                </span>
+                            </div>
+                            <div class="col-md-6">
+                                <span class="text-muted">총 검사 항목:</span> 
+                                <span class="fw-bold">${data.analysis_details.total_checks || 0}개</span>
+                            </div>
+                            <div class="col-md-6">
+                                <span class="text-muted">통과된 항목:</span> 
+                                <span class="fw-bold text-success">${data.analysis_details.passed_checks || 0}개</span>
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <!-- 액션 버튼들 -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="dropdown w-100">
+                            <button class="btn btn-outline-primary w-100 dropdown-toggle" type="button" id="downloadReportBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-download me-2"></i>보고서 다운로드
+                            </button>
+                            <ul class="dropdown-menu w-100" aria-labelledby="downloadReportBtn">
+                                <li><a class="dropdown-item" href="#" data-download-format="json">
+                                    <i class="fas fa-file-code me-2"></i>JSON 형식
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" data-download-format="excel">
+                                    <i class="fas fa-file-excel me-2"></i>Excel 형식
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" data-download-format="pdf">
+                                    <i class="fas fa-file-pdf me-2"></i>PDF 형식
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-primary w-100 complianceCheckBtn" data-action="compliance-recheck">
+                            <i class="fas fa-redo me-2"></i>재검사
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    console.log('준수성 결과 HTML 삽입 중...');
+    $('#compliance-result').html(resultHtml);
+    
+    console.log('결과 표시 완료, 스크롤 이동 중...');
+    // 결과 섹션으로 부드럽게 스크롤
+    setTimeout(() => {
+        const element = $('#compliance-result')[0];
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth' });
+            console.log('스크롤 이동 완료');
+        } else {
+            console.error('compliance-result 요소를 찾을 수 없습니다');
+        }
+    }, 100);
+}
+
+// 준수성 보고서 다운로드 함수 (임시)
+
+function initializeNutritionFields() {
+    // 기본 영양성분 필드 추가
+    const defaultNutrients = [
+        { name: '칼로리', unit: 'kcal' },
+        { name: '탄수화물', unit: 'g' },
+        { name: '단백질', unit: 'g' },
+        { name: '지방', unit: 'g' },
+        { name: '나트륨', unit: 'mg' }
+    ];
+    
+    defaultNutrients.forEach((nutrient, index) => {
+        addNutritionField(nutrient.name, nutrient.unit);
+    });
+}
+
+
+function getNutritionData() {
+    const nutritionData = [];
+    $('#nutrition-fields .row').each(function() {
+        const name = $(this).find('input[name^="nutrition_name_"]').val();
+        const amount = $(this).find('input[name^="nutrition_amount_"]').val();
+        const unit = $(this).find('input[name^="nutrition_unit_"]').val();
+        
+        if (name && amount) {
+            nutritionData.push({ name, amount: parseFloat(amount), unit });
+        }
+    });
+    return nutritionData;
+}
+
+
+function showLabelResult(data) {
+    // 안전한 데이터 접근을 위한 기본값 설정
+    console.log('라벨 결과 데이터:', data);
+    const filename = data?.filename || 'nutrition_label.pdf';
+    const downloadUrl = data?.download_url || `/api/download/${filename}`;
+    
+    const resultHtml = `
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>
+            라벨이 성공적으로 생성되었습니다!
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="fw-bold mb-0">생성된 라벨</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                        <h6>${filename}</h6>
+                        <p class="text-muted small">영양성분표가 PDF로 생성되었습니다.</p>
+                        <button class="btn btn-primary" data-action="download-label" data-download-url="${downloadUrl}" data-filename="${filename}">
+                            <i class="fas fa-download me-2"></i>다운로드
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="fw-bold mb-0">다음 단계</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">라벨이 생성되었습니다. 다음 단계를 진행하세요:</p>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary" data-action="goto-compliance">
+                                <i class="fas fa-shield-alt me-2"></i>준수성 분석
+                            </button>
+                            <button class="btn btn-outline-secondary" data-action="start-new">
+                                <i class="fas fa-plus me-2"></i>새 라벨 생성
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    $('#label-generate-content').html(resultHtml);
+}
+
+function showDocumentResult(data) {
+    // API 응답에서 documents 배열을 안전하게 확인
+    const documents = data?.documents || [];
+
+    // 실제로 생성된 문서들만 표시
+    let resultHtml = `
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>
+            서류가 성공적으로 생성되었습니다!
+        </div>
+
+        <div class="row">
+    `;
+
+    // 생성된 문서들을 동적으로 표시
+    documents.forEach((doc, index) => {
+        if (!doc?.filename || !doc?.download_url) return; // 유효한 문서만 표시
+
+        const icon = doc.type === 'commercial_invoice' ? 'file-invoice' : 'file-alt';
+        const color = doc.type === 'commercial_invoice' ? 'primary' : 'success';
+        const title = doc.name || (doc.type === 'commercial_invoice' ? '상업송장 (Commercial Invoice)' : '포장명세서 (Packing List)');
+        const description = doc.type === 'commercial_invoice' ? '상업송장이 PDF로 생성되었습니다.' : '포장명세서가 PDF로 생성되었습니다.';
+
+        resultHtml += `
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="fw-bold mb-0">${title}</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <i class="fas fa-${icon} fa-3x text-${color} mb-3"></i>
+                        <h6>${doc.filename}</h6>
+                        <p class="text-muted small">${description}</p>
+                        <button class="btn btn-primary" data-action="download-document"
+                                data-download-url="${doc.download_url}"
+                                data-filename="${doc.filename}">
+                            <i class="fas fa-download me-2"></i>다운로드
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    // 서류 생성은 상업송장과 포장명세서만 포함 (영양성분 라벨 제외)
+
+    resultHtml += `
+        </div>
+    `;
+
+    // 다수 문서가 있을 때만 전체 다운로드 버튼 표시
+    if (documents.length > 0) {
+        resultHtml += `
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="mb-3">전체 다운로드</h6>
+                            <button class="btn btn-outline-primary" data-action="download-all-documents">
+                                <i class="fas fa-download me-2"></i>모든 서류 다운로드
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // 서류 생성이 아닌 라벨 생성에서만 HTML을 업데이트
+    // document-generate-content는 기본 HTML을 유지
+    if ($('#label-generate-content').length > 0) {
+        $('#label-generate-content').html(resultHtml);
+    }
+}
+
+
+// 수기 입력 처리 함수들
+function processManualLabelInput() {
+    const labelData = {
+        product_name: $('#manual-product-name').val(),
+        manufacturer: $('#manual-manufacturer').val(),
+        origin: $('#manual-origin').val(),
+        weight: $('#manual-weight').val(),
+        expiry: $('#manual-expiry').val(),
+        target_country: $('#manual-target-country').val(),
+        allergens: $('#manual-allergens').val(),
+        storage: $('#manual-storage').val(),
+        special_notes: $('#manual-special-notes').val(),
+        certification: $('#manual-certification').val(),
+        nutrition_info: getManualNutritionData()
+    };
+    
+    // 필수 필드 검증
+    if (!labelData.product_name || !labelData.target_country) {
+        showAlert('제품명과 수출 대상국은 필수 입력 항목입니다.', 'warning');
+        return;
+    }
+    
+    if (labelData.nutrition_info.length < 3) {
+        showAlert('최소 3개 이상의 영양성분 정보를 입력해주세요.', 'warning');
+        return;
+    }
+    
+    const submitBtn = $('#label-manual-form button[type="submit"]');
+    const originalText = showLoading(submitBtn[0]);
+    
+    $.ajax({
+        url: '/api/label-document/manual-input',
+        type: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify({
+            analysis_type: 'label',
+            input_method: 'manual',
+            document_data: labelData
+        }),
+        success: function(response) {
+            hideLoading(submitBtn[0], originalText);
+            
+            if (response.success) {
+                showAlert('수기 입력 데이터가 처리되었습니다!', 'success');
+                
+                // extractedData에 저장
+                extractedData.label = labelData;
+                
+                // 3단계로 바로 이동 (자동 생성)
+                setTimeout(() => {
+                    $('#label-step-1').addClass('d-none');
+                    $('#label-step-3').removeClass('d-none');
+                    showAutoGeneratedLabelResult(response.data);
+                }, 1500);
+            } else {
+                showAlert(response.message || '수기 입력 처리에 실패했습니다.', 'danger');
+            }
+        },
+        error: function(xhr) {
+            hideLoading(submitBtn[0], originalText);
+            const response = JSON.parse(xhr.responseText);
+            showAlert(response.message || '수기 입력 처리 중 오류가 발생했습니다.', 'danger');
+        }
+    });
+}
+
+function processManualDocumentInput() {
+    const documentData = {
+        exporter: $('#manual-exporter').val(),
+        importer: $('#manual-importer').val(),
+        terms: $('#manual-terms').val(),
+        target_country: $('#manual-target-country').val(),
+        trade_date: $('#manual-trade-date').val(),
+        incoterms: $('#manual-incoterms').val(),
+        product: $('#manual-product').val(),
+        quantity: $('#manual-quantity').val(),
+        unit: $('#manual-unit').val(),
+        price: $('#manual-price').val(),
+        total_value: $('#manual-total-value').val(),
+        currency: $('#manual-currency').val(),
+        total_weight: $('#manual-total-weight').val(),
+        package_type: $('#manual-package-type').val(),
+        dimensions: $('#manual-dimensions').val(),
+        origin: $('#manual-origin').val(),
+        hs_code: $('#manual-hs-code').val(),
+        expiry_date: $('#manual-expiry-date').val(),
+        description: $('#manual-description').val()
+    };
+    
+    // 필수 필드 검증
+    if (!documentData.exporter || !documentData.importer || !documentData.target_country || 
+        !documentData.product || !documentData.quantity || !documentData.price) {
+        showAlert('필수 입력 항목을 모두 입력해주세요.', 'warning');
+        return;
+    }
+    
+    const submitBtn = $('#document-manual-form button[type="submit"]');
+    const originalText = showLoading(submitBtn[0]);
+    
+    $.ajax({
+        url: '/api/label-document/manual-input',
+        type: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify({
+            analysis_type: 'document',
+            input_method: 'manual',
+            document_data: documentData
+        }),
+        success: function(response) {
+            hideLoading(submitBtn[0], originalText);
+            
+            if (response.success) {
+                showAlert('수기 입력 데이터가 처리되었습니다!', 'success');
+                
+                // extractedData에 저장
+                extractedData.document = documentData;
+                
+                // 3단계로 바로 이동 (자동 생성)
+                setTimeout(() => {
+                    $('#document-step-1').addClass('d-none');
+                    $('#document-step-3').removeClass('d-none');
+                    showAutoGeneratedDocumentResult(response.data);
+                }, 1500);
+            } else {
+                showAlert(response.message || '수기 입력 처리에 실패했습니다.', 'danger');
+            }
+        },
+        error: function(xhr) {
+            hideLoading(submitBtn[0], originalText);
+            const response = JSON.parse(xhr.responseText);
+            showAlert(response.message || '수기 입력 처리 중 오류가 발생했습니다.', 'danger');
+        }
+    });
+}
+
+// 수기 입력용 영양성분 필드 관리
+function addManualNutritionField(name = '', unit = '', amount = '') {
+    const fieldId = Date.now();
+    const fieldHtml = `
+        <div class="row mb-2" id="manual-nutrition-${fieldId}">
+            <div class="col-md-4">
+                <input type="text" class="form-control" placeholder="영양성분명" 
+                       value="${name}" name="manual_nutrition_name_${fieldId}">
+            </div>
+            <div class="col-md-3">
+                <input type="number" class="form-control" placeholder="함량" 
+                       step="0.1" value="${amount}" name="manual_nutrition_amount_${fieldId}">
+            </div>
+            <div class="col-md-3">
+                <input type="text" class="form-control" placeholder="단위" 
+                       value="${unit}" name="manual_nutrition_unit_${fieldId}">
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-outline-danger btn-sm" 
+                        data-remove-manual-nutrition="${fieldId}">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    
+    $('#manual-nutrition-fields').append(fieldHtml);
+}
+
+function removeManualNutritionField(fieldId) {
+    $(`#manual-nutrition-${fieldId}`).remove();
+}
+
+function getManualNutritionData() {
+    const nutritionData = [];
+    $('#manual-nutrition-fields .row').each(function() {
+        const name = $(this).find('input[name^="manual_nutrition_name_"]').val();
+        const amount = $(this).find('input[name^="manual_nutrition_amount_"]').val();
+        const unit = $(this).find('input[name^="manual_nutrition_unit_"]').val();
+        
+        if (name && amount) {
+            nutritionData.push({ name, amount: parseFloat(amount), unit });
+        }
+    });
+    return nutritionData;
+}
+
+// 수기 입력 초기화
+function initializeManualInput() {
+    // 라벨 수기 입력용 기본 영양성분 필드 추가
+    const defaultNutrients = [
+        { name: '칼로리', unit: 'kcal' },
+        { name: '탄수화물', unit: 'g' },
+        { name: '단백질', unit: 'g' },
+        { name: '지방', unit: 'g' },
+        { name: '나트륨', unit: 'mg' }
+    ];
+    
+    defaultNutrients.forEach((nutrient, index) => {
+        addManualNutritionField(nutrient.name, nutrient.unit);
+    });
+    
+    // 서류 수기 입력용 총액 자동 계산
+    $('#manual-quantity, #manual-price').on('input', function() {
+        calculateManualTotal();
+    });
+}
+
+// 서류 수기 입력용 총액 계산
+function calculateManualTotal() {
+    const quantity = $('#manual-quantity').val();
+    const price = $('#manual-price').val();
+    
+    if (quantity && price) {
+        const qty = parseFloat(quantity.replace(/[^\d.]/g, ''));
+        const priceValue = parseFloat(price.replace(/[^\d.]/g, ''));
+        
+        if (!isNaN(qty) && !isNaN(priceValue)) {
+            const total = qty * priceValue;
+            const currency = $('#manual-currency').val();
+            $('#manual-total-value').val(`${currency} ${total.toFixed(2)}`);
+        }
+    }
+}
+
+// 단계별 수정 기능 함수들
+let editProgress = {
+    basicInfo: false,
+    nutritionInfo: false,
+    additionalInfo: false
+};
+
+
+// function saveBasicInfo() {
+//     const basicInfo = {
+//         product_name: $('#label-product-name').val(),
+//         manufacturer: $('#label-manufacturer').val(),
+//         origin: $('#label-origin').val(),
+//         weight: $('#label-weight').val(),
+//         expiry: $('#label-expiry').val(),
+//         target_country: $('#label-target-country').val()
+//     };
+//     
+//     // 필수 필드 검증
+//     if (!basicInfo.product_name || !basicInfo.target_country) {
+//         showAlert('제품명과 수출 대상국은 필수 입력 항목입니다.', 'warning');
+//         return;
+//     }
+//     
+//     // 백엔드에 단계별 데이터 저장
+//     $.ajax({
+//         url: '/api/label-document/save-step',
+//         type: 'POST',
+//         contentType: 'application/json; charset=utf-8',
+//         data: JSON.stringify({
+//             step_type: 'basic_info',
+//             step_data: basicInfo,
+//             session_id: 'label_edit_session'
+//         }),
+//         success: function(response) {
+//             if (response.success) {
+//                 // extractedData 업데이트
+//                 if (!extractedData.label) extractedData.label = {};
+//                 extractedData.label = { ...extractedData.label, ...basicInfo };
+//                 
+//                 editProgress.basicInfo = true;
+//                 updateEditProgress();
+//                 
+//                 showAlert('기본 정보가 저장되었습니다.', 'success');
+//                 
+//                 // 다음 단계로 스크롤
+//                 document.getElementById('edit-step-2').scrollIntoView({ behavior: 'smooth' });
+//             } else {
+//                 showAlert(response.message || '기본 정보 저장에 실패했습니다.', 'danger');
+//             }
+//         },
+//         error: function(xhr) {
+//             const response = JSON.parse(xhr.responseText);
+//             showAlert(response.message || '기본 정보 저장 중 오류가 발생했습니다.', 'danger');
+//         }
+//     });
+// }
+
+// function saveNutritionInfo() {
+//     const nutritionData = getNutritionData();
+//     
+//     if (nutritionData.length === 0) {
+//         showAlert('최소 하나의 영양성분 정보를 입력해주세요.', 'warning');
+//         return;
+//     }
+//     
+//     // 백엔드에 단계별 데이터 저장
+//     $.ajax({
+//         url: '/api/label-document/save-step',
+//         type: 'POST',
+//         contentType: 'application/json; charset=utf-8',
+//         data: JSON.stringify({
+//             step_type: 'nutrition_info',
+//             step_data: { nutrition_info: nutritionData },
+//             session_id: 'label_edit_session'
+//         }),
+//         success: function(response) {
+//             if (response.success) {
+//                 // extractedData 업데이트
+//                 if (!extractedData.label) extractedData.label = {};
+//                 extractedData.label.nutrition_info = nutritionData;
+//                 
+//                 editProgress.nutritionInfo = true;
+//                 updateEditProgress();
+//                 
+//                 showAlert('영양성분 정보가 저장되었습니다.', 'success');
+//                 
+//                 // 다음 단계로 스크롤
+//                 document.getElementById('edit-step-3').scrollIntoView({ behavior: 'smooth' });
+//             } else {
+//                 showAlert(response.message || '영양성분 정보 저장에 실패했습니다.', 'danger');
+//             }
+//         },
+//         error: function(xhr) {
+//             const response = JSON.parse(xhr.responseText);
+//             showAlert(response.message || '영양성분 정보 저장 중 오류가 발생했습니다.', 'danger');
+//         }
+//     });
+// }
+// 
+// function saveAdditionalInfo() {
+//     const additionalInfo = {
+//         allergens: $('#label-allergens').val(),
+//         storage: $('#label-storage').val(),
+//         special_notes: $('#label-special-notes').val(),
+//         certification: $('#label-certification').val()
+//     };
+//     
+//     // 백엔드에 단계별 데이터 저장
+//     $.ajax({
+//         url: '/api/label-document/save-step',
+//         type: 'POST',
+//         contentType: 'application/json; charset=utf-8',
+//         data: JSON.stringify({
+//             step_type: 'additional_info',
+//             step_data: additionalInfo,
+//             session_id: 'label_edit_session'
+//         }),
+//         success: function(response) {
+//             if (response.success) {
+//                 // extractedData 업데이트
+//                 if (!extractedData.label) extractedData.label = {};
+//                 extractedData.label = { ...extractedData.label, ...additionalInfo };
+//                 
+//                 editProgress.additionalInfo = true;
+//                 updateEditProgress();
+//                 
+//                 showAlert('추가 정보가 저장되었습니다.', 'success');
+//                 
+//                 // 최종 검토 섹션으로 스크롤
+//                 document.querySelector('.card-header.bg-dark').scrollIntoView({ behavior: 'smooth' });
+//             } else {
+//                 showAlert(response.message || '추가 정보 저장에 실패했습니다.', 'danger');
+//             }
+//         },
+//         error: function(xhr) {
+//             const response = JSON.parse(xhr.responseText);
+//             showAlert(response.message || '추가 정보 저장 중 오류가 발생했습니다.', 'danger');
+//         }
+//     });
+// }
+// 
+function updateEditProgress() {
+    const completedSteps = Object.values(editProgress).filter(Boolean).length;
+    const totalSteps = Object.keys(editProgress).length;
+    const progressPercentage = (completedSteps / totalSteps) * 100;
+    
+    const progressBar = document.getElementById('edit-progress-bar');
+    const progressText = document.getElementById('edit-progress-text');
+    const finalGenerateBtn = document.getElementById('final-generate-btn');
+    
+    if (progressBar && progressText) {
+        progressBar.style.width = `${progressPercentage}%`;
+        progressText.textContent = `${Math.round(progressPercentage)}% 완료`;
+        
+        // 진행률에 따른 색상 변경 (버튼은 항상 활성화)
+        const finalGenerateBtn = document.getElementById('final-generate-btn');
+        if (finalGenerateBtn) {
+            finalGenerateBtn.disabled = false;  // 항상 활성화
+            finalGenerateBtn.classList.remove('btn-secondary');
+            finalGenerateBtn.classList.add('btn-primary');
+        }
+        
+        if (progressPercentage === 100) {
+            progressBar.classList.remove('bg-warning');
+            progressBar.classList.add('bg-success');
+        } else if (progressPercentage >= 50) {
+            progressBar.classList.remove('bg-danger');
+            progressBar.classList.add('bg-warning');
+        } else {
+            progressBar.classList.remove('bg-warning');
+            progressBar.classList.add('bg-danger');
+        }
+    }
+    
+    // 최종 검토 내용 업데이트
+    updateFinalReviewContent();
+}
+
+function updateFinalReviewContent() {
+    const reviewContent = document.getElementById('final-review-content');
+    if (!reviewContent) return;
+    
+    const completedSteps = Object.values(editProgress).filter(Boolean).length;
+    const totalSteps = Object.keys(editProgress).length;
+    
+    let statusHtml = '<div class="row">';
+    
+    // 각 단계별 상태 표시
+    const steps = [
+        { key: 'basicInfo', name: '기본 정보', icon: 'fas fa-info-circle', color: 'primary' },
+        { key: 'nutritionInfo', name: '영양성분 정보', icon: 'fas fa-apple-alt', color: 'success' },
+        { key: 'additionalInfo', name: '추가 정보', icon: 'fas fa-plus-circle', color: 'warning' }
+    ];
+    
+    steps.forEach(step => {
+        const isCompleted = editProgress[step.key];
+        const statusIcon = isCompleted ? 'fas fa-check-circle text-success' : 'fas fa-clock text-muted';
+        const statusText = isCompleted ? '완료' : '대기';
+        
+        statusHtml += `
+            <div class="col-md-4 mb-2">
+                <div class="d-flex align-items-center">
+                    <i class="${step.icon} text-${step.color} me-2"></i>
+                    <span class="me-2">${step.name}</span>
+                    <i class="${statusIcon}"></i>
+                    <small class="text-muted ms-1">${statusText}</small>
+                </div>
+            </div>
+        `;
+    });
+    
+    statusHtml += '</div>';
+    
+    if (completedSteps === totalSteps) {
+        statusHtml += `
+            <div class="alert alert-success mt-3">
+                <i class="fas fa-check-circle me-2"></i>
+                모든 단계가 완료되었습니다! 이제 라벨을 생성할 수 있습니다.
+            </div>
+        `;
+    } else {
+        statusHtml += `
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle me-2"></i>
+                ${totalSteps - completedSteps}개 단계가 남아있지만, 현재 입력된 정보로도 라벨을 생성할 수 있습니다.
+            </div>
+        `;
+    }
+    
+    reviewContent.innerHTML = statusHtml;
+}
+
+function loadSessionData() {
+    // 세션 데이터 불러오기
+    $.ajax({
+        url: '/api/label-document/get-session-data',
+        type: 'GET',
+        data: { session_id: 'label_edit_session' },
+        success: function(response) {
+            if (response.success && response.data) {
+                const sessionData = response.data;
+                
+                // 각 단계별 데이터 복원
+                if (sessionData.basic_info) {
+                    editProgress.basicInfo = true;
+                    Object.keys(sessionData.basic_info).forEach(key => {
+                        const element = document.getElementById(`label-${key.replace('_', '-')}`);
+                        if (element) {
+                            element.value = sessionData.basic_info[key];
+                        }
+                    });
+                }
+                
+                if (sessionData.nutrition_info) {
+                    editProgress.nutritionInfo = true;
+                    // 영양성분 데이터 복원
+                    if (sessionData.nutrition_info.nutrition_info) {
+                        sessionData.nutrition_info.nutrition_info.forEach(nutrient => {
+                            addNutritionField(nutrient.name, nutrient.unit, nutrient.amount);
+                        });
+                    }
+                }
+                
+                if (sessionData.additional_info) {
+                    editProgress.additionalInfo = true;
+                    Object.keys(sessionData.additional_info).forEach(key => {
+                        const element = document.getElementById(`label-${key.replace('_', '-')}`);
+                        if (element) {
+                            element.value = sessionData.additional_info[key];
+                        }
+                    });
+                }
+                
+                // 진행률 업데이트
+                updateEditProgress();
+                
+                if (Object.values(editProgress).some(Boolean)) {
+                    showAlert('이전 작업 데이터를 불러왔습니다.', 'info');
+                }
+            }
+        },
+        error: function(xhr) {
+            console.log('세션 데이터 불러오기 실패:', xhr);
+        }
+    });
+}
+
+// 중복된 이벤트 리스너는 위에서 이미 등록됨
+
+// 서류생성용 자동 생성 결과 표시 함수 (영양성분 라벨 제외)
+function showAutoGeneratedDocumentResult(data) {
+    // 서류 생성에서는 기본 HTML 카드들을 그대로 유지
+    // document-generate-content는 이미 상업송장과 포장명세서 카드가 정의되어 있음
+    console.log('서류 자동 생성 완료:', data);
+
+    // HTML이 이미 올바르게 정의되어 있으므로 아무것도 하지 않음
+    // 이 함수는 단순히 에러를 방지하기 위해 존재함
+}
+
+</script>
+{% endblock %}

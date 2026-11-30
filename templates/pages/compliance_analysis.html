@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>규제 준수성 분석 - EasyTrax</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-header {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .main-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .main-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+        }
+        
+        .file-upload-section {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload-section:hover {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+        
+        .file-upload-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-upload-item .file-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .file-upload-item .file-info i {
+            color: #007bff;
+            margin-right: 0.5rem;
+        }
+        
+        .checkbox-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .checkbox-section h6 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        
+        .form-check {
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-check-input:checked {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        
+        .form-check-label {
+            font-size: 0.95rem;
+            color: #555;
+        }
+        
+        .analysis-button {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            border: none;
+            border-radius: 8px;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .analysis-button:hover {
+            background: linear-gradient(135deg, #0056b3, #004085);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+        }
+        
+        .analysis-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .container {
+            max-width: 1200px;
+        }
+        
+        .row {
+            margin: 0;
+        }
+        
+        .col-md-6 {
+            padding: 0 1rem;
+        }
+        
+        .generated-docs-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            background: #f8f9fa;
+        }
+        
+        .generated-doc-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .generated-doc-item:hover {
+            border-color: #007bff;
+            box-shadow: 0 2px 8px rgba(0,123,255,0.1);
+        }
+        
+        .generated-doc-item.selected {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        
+        .doc-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .doc-info i {
+            color: #007bff;
+            margin-right: 0.5rem;
+        }
+        
+        .doc-checkbox {
+            margin-left: 1rem;
+        }
+        
+        .no-documents {
+            text-align: center;
+            color: #6c757d;
+            padding: 2rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-header">
+        <div class="container">
+            <h1><i class="fas fa-shield-check"></i> 규제 준수성 분석</h1>
+            <p>귀사의 제품 정보와 준비 서류를 규제 정보와 비교 분석합니다</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <form id="complianceForm">
+            <div class="row">
+                <div class="col-md-6">
+                    <!-- 기본 정보 입력 -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-info-circle"></i> 기본 정보</h3>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">수출 대상국</label>
+                            <select class="form-select" id="targetCountry" required>
+                                <option value="">국가를 선택하세요</option>
+                                <option value="미국">미국</option>
+                                <option value="중국">중국</option>
+                                <option value="일본">일본</option>
+                                <option value="베트남">베트남</option>
+                                <option value="태국">태국</option>
+                                <option value="인도네시아">인도네시아</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">회사명</label>
+                            <input type="text" class="form-control" id="companyName" placeholder="회사명을 입력하세요" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">제품명</label>
+                            <input type="text" class="form-control" id="productName" placeholder="제품명을 입력하세요" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">수량</label>
+                            <input type="text" class="form-control" id="quantity" placeholder="수량을 입력하세요" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <!-- 문서 업로드 (OCR 분석) 섹션 -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-cloud-upload-alt"></i> 문서 업로드 (OCR 분석)</h3>
+                        <p class="text-muted mb-3">AI가 업로드된 문서를 분석하여 규제 준수성을 자동으로 검사합니다</p>
+                        
+                        <!-- 라벨 이미지/PDF -->
+                        <div class="file-upload-section" onclick="document.getElementById('labelFile').click()">
+                            <input type="file" id="labelFile" accept="image/*,.pdf" style="display: none;">
+                            <i class="fas fa-file-image fa-2x text-muted mb-2"></i>
+                            <h6>라벨 이미지/PDF</h6>
+                            <p class="text-muted mb-2">제품 라벨 이미지 또는 PDF 파일</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm">파일 선택</button>
+                            <div class="mt-2" id="labelFileStatus">선택된 파일 없음</div>
+                        </div>
+                        
+                        <!-- 위생증명서 -->
+                        <div class="file-upload-section" onclick="document.getElementById('hygieneFile').click()">
+                            <input type="file" id="hygieneFile" accept="image/*,.pdf" style="display: none;">
+                            <i class="fas fa-certificate fa-2x text-muted mb-2"></i>
+                            <h6>위생증명서</h6>
+                            <p class="text-muted mb-2">위생증명서 이미지 또는 PDF 파일</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm">파일 선택</button>
+                            <div class="mt-2" id="hygieneFileStatus">선택된 파일 없음</div>
+                        </div>
+                        
+                        <!-- 영양성분표 -->
+                        <div class="file-upload-section" onclick="document.getElementById('nutritionFile').click()">
+                            <input type="file" id="nutritionFile" accept="image/*,.pdf,.xlsx,.xls,.docx,.doc" style="display: none;">
+                            <i class="fas fa-chart-pie fa-2x text-muted mb-2"></i>
+                            <h6>영양성분표</h6>
+                            <p class="text-muted mb-2">영양성분표 이미지, PDF, 엑셀, 또는 워드 파일</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm">파일 선택</button>
+                            <div class="mt-2" id="nutritionFileStatus">선택된 파일 없음</div>
+                        </div>
+                        
+                        <!-- 원산지증명서 -->
+                        <div class="file-upload-section" onclick="document.getElementById('originFile').click()">
+                            <input type="file" id="originFile" accept="image/*,.pdf" style="display: none;">
+                            <i class="fas fa-flag fa-2x text-muted mb-2"></i>
+                            <h6>원산지증명서</h6>
+                            <p class="text-muted mb-2">원산지증명서 이미지 또는 PDF 파일</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm">파일 선택</button>
+                            <div class="mt-2" id="originFileStatus">선택된 파일 없음</div>
+                        </div>
+                        
+                        <!-- 원료리스트 -->
+                        <div class="file-upload-section" onclick="document.getElementById('ingredientFile').click()">
+                            <input type="file" id="ingredientFile" accept="image/*,.pdf,.xlsx,.xls,.docx,.doc" style="display: none;">
+                            <i class="fas fa-list fa-2x text-muted mb-2"></i>
+                            <h6>원료리스트</h6>
+                            <p class="text-muted mb-2">원료리스트 이미지, PDF, 엑셀, 또는 워드 파일</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm">파일 선택</button>
+                            <div class="mt-2" id="ingredientFileStatus">선택된 파일 없음</div>
+                        </div>
+                        
+                        <!-- 기타 문서 -->
+                        <div class="file-upload-section" onclick="document.getElementById('otherFile').click()">
+                            <input type="file" id="otherFile" accept="image/*,.pdf,.xlsx,.xls,.docx,.doc" style="display: none;">
+                            <i class="fas fa-file-alt fa-2x text-muted mb-2"></i>
+                            <h6>기타 문서</h6>
+                            <p class="text-muted mb-2">기타 관련 문서</p>
+                            <button type="button" class="btn btn-outline-primary btn-sm">파일 선택</button>
+                            <div class="mt-2" id="otherFileStatus">선택된 파일 없음</div>
+                        </div>
+                        
+                                                    <!-- AI OCR 분석 옵션 -->
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" type="checkbox" id="useOCR" checked>
+                            <label class="form-check-label" for="useOCR">
+                                AI OCR 분석 사용-업로드된 문서에서 자동으로 정보를 추출하여 분석합니다
+                            </label>
+                        </div>
+                        
+                        <!-- AI 분석을 통한 자동 체크리스트 생성 -->
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-outline-info btn-sm" id="analyzeImageBtn">
+                                <i class="fas fa-magic"></i> AI 분석으로 체크리스트 자동 생성
+                            </button>
+                            <small class="text-muted d-block mt-1">업로드된 문서를 AI가 분석하여 체크리스트 항목을 자동으로 생성합니다</small>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <!-- 준비된 서류 (수동 확인) -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-file-check"></i> 준비된 서류 (수동 확인)</h3>
+                        
+                        <div class="checkbox-section">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="commercialInvoice">
+                                <label class="form-check-label" for="commercialInvoice">상업송장</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="packingList" checked>
+                                <label class="form-check-label" for="packingList">포장명세서</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="certificateOfOrigin">
+                                <label class="form-check-label" for="certificateOfOrigin">원산지증명서</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="healthCertificate">
+                                <label class="form-check-label" for="healthCertificate">위생증명서</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <!-- 라벨링 정보 -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-tags"></i> 라벨링 정보</h3>
+                        
+                        <div class="checkbox-section">
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="nutritionLabel">
+                                        <label class="form-check-label" for="nutritionLabel">영양성분표 포함</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="allergyInfo">
+                                        <label class="form-check-label" for="allergyInfo">알레르기 정보 표기</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="expiryDate">
+                                        <label class="form-check-label" for="expiryDate">유통기한 표기</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="ingredientLabel">
+                                        <label class="form-check-label" for="ingredientLabel">성분표 포함</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="storageMethod">
+                                        <label class="form-check-label" for="storageMethod">보관방법 표기</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="manufacturerInfo">
+                                        <label class="form-check-label" for="manufacturerInfo">제조사 정보 포함</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 준수성 검사 버튼 -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="form-section text-center">
+                        <button type="submit" class="analysis-button" id="analysisButton">
+                            <i class="fas fa-search"></i>
+                            준수성 검사
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class ComplianceAnalyzer {
+            constructor() {
+                this.uploadedFiles = {};
+                this.selectedDocuments = [];
+                this.generatedDocuments = [];
+                this.initializeEventListeners();
+                this.loadGeneratedDocuments();
+            }
+
+            initializeEventListeners() {
+                // 파일 업로드 이벤트 리스너
+                const fileInputs = [
+                    'labelFile', 'hygieneFile', 'nutritionFile', 
+                    'originFile', 'ingredientFile', 'otherFile'
+                ];
+
+                fileInputs.forEach(inputId => {
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        input.addEventListener('change', (e) => {
+                            this.handleFileSelection(inputId, e.target.files);
+                        });
+                    }
+                });
+
+                // 폼 제출 이벤트
+                const form = document.getElementById('complianceForm');
+                if (form) {
+                    form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.startAnalysis();
+                    });
+                }
+
+                // 입력 필드 변경 감지
+                const inputs = ['targetCountry', 'companyName', 'productName', 'quantity'];
+                inputs.forEach(inputId => {
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        input.addEventListener('input', () => {
+                            this.updateAnalysisButton();
+                        });
+                    }
+                });
+
+                // 이미지 분석 버튼 이벤트
+                const analyzeImageBtn = document.getElementById('analyzeImageBtn');
+                if (analyzeImageBtn) {
+                    analyzeImageBtn.addEventListener('click', () => {
+                        this.analyzeImagesForChecklist();
+                    });
+                }
+
+                // 체크박스 변경 감지
+                const checkboxes = [
+                    'commercialInvoice', 'packingList', 'certificateOfOrigin', 'healthCertificate',
+                    'nutritionLabel', 'ingredientLabel', 'allergyInfo', 'storageMethod', 'expiryDate', 'manufacturerInfo'
+                ];
+                
+                checkboxes.forEach(checkboxId => {
+                    const checkbox = document.getElementById(checkboxId);
+                    if (checkbox) {
+                        checkbox.addEventListener('change', () => {
+                            this.updateAnalysisButton();
+                            this.updateRealTimeScore();
+                        });
+                    }
+                });
+            }
+
+            handleFileSelection(inputId, files) {
+                if (files && files.length > 0) {
+                    const file = files[0];
+                    this.uploadedFiles[inputId] = {
+                        name: file.name,
+                        size: file.size,
+                        type: file.type,
+                        file: file
+                    };
+                    this.updateFileStatus(inputId, file.name);
+                } else {
+                    delete this.uploadedFiles[inputId];
+                    this.updateFileStatus(inputId, '선택된 파일 없음');
+                }
+                this.updateAnalysisButton();
+            }
+
+            updateFileStatus(inputId, fileName) {
+                const statusElement = document.getElementById(inputId.replace('File', 'FileStatus'));
+                if (statusElement) {
+                    statusElement.textContent = fileName;
+                    statusElement.className = fileName === '선택된 파일 없음' ? 'mt-2 text-muted' : 'mt-2 text-success fw-bold';
+                }
+            }
+
+            async loadGeneratedDocuments() {
+                try {
+                    const response = await fetch('/api/generated-documents/list');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.generatedDocuments = result.data || [];
+                        this.renderGeneratedDocuments();
+                    }
+                } catch (error) {
+                    console.error('생성된 문서 목록 로드 실패:', error);
+                    this.renderGeneratedDocuments(); // 빈 목록으로 렌더링
+                }
+            }
+
+            renderGeneratedDocuments() {
+                const container = document.getElementById('generatedDocumentsList');
+                
+                if (this.generatedDocuments.length === 0) {
+                    container.innerHTML = '<div class="no-documents">생성된 문서가 없습니다. 새로 업로드하거나 생성해주세요.</div>';
+                    return;
+                }
+
+                container.innerHTML = this.generatedDocuments.map(doc => `
+                    <div class="generated-doc-item" data-doc-id="${doc.id}">
+                        <div class="doc-info">
+                            <i class="fas fa-file-${this.getFileIcon(doc.type)}"></i>
+                            <div>
+                                <div class="fw-bold">${doc.name}</div>
+                                <small class="text-muted">${doc.type} • ${doc.created_at}</small>
+                            </div>
+                        </div>
+                        <div class="doc-checkbox">
+                            <input type="checkbox" class="form-check-input" 
+                                   id="doc-${doc.id}" 
+                                   onchange="analyzer.toggleDocumentSelection('${doc.id}')">
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            getFileIcon(type) {
+                const iconMap = {
+                    'label': 'image',
+                    'commercial_invoice': 'file-invoice',
+                    'packing_list': 'file-alt',
+                    'certificate': 'certificate',
+                    'nutrition': 'chart-pie'
+                };
+                return iconMap[type] || 'file';
+            }
+
+            toggleDocumentSelection(docId) {
+                const checkbox = document.getElementById(`doc-${docId}`);
+                const docItem = document.querySelector(`[data-doc-id="${docId}"]`);
+                
+                if (checkbox.checked) {
+                    this.selectedDocuments.push(docId);
+                    docItem.classList.add('selected');
+                } else {
+                    this.selectedDocuments = this.selectedDocuments.filter(id => id !== docId);
+                    docItem.classList.remove('selected');
+                }
+                
+                this.updateAnalysisButton();
+            }
+
+            updateAnalysisButton() {
+                const button = document.getElementById('analysisButton');
+                const targetCountry = document.getElementById('targetCountry').value;
+                const companyName = document.getElementById('companyName').value.trim();
+                const productName = document.getElementById('productName').value.trim();
+                const quantity = document.getElementById('quantity').value.trim();
+                
+                // 최소 요구사항: 제품명, 대상국, 회사명, 수량, 그리고 최소 하나의 문서 선택
+                const hasMinimumRequirements = productName && targetCountry && companyName && quantity;
+                const hasSelectedDocuments = this.selectedDocuments.length > 0 || Object.keys(this.uploadedFiles).length > 0;
+                
+                button.disabled = !hasMinimumRequirements || !hasSelectedDocuments;
+                
+                if (hasMinimumRequirements && hasSelectedDocuments) {
+                    button.innerHTML = '<i class="fas fa-search"></i> 준수성 검사';
+                    button.className = 'analysis-button';
+                } else if (!hasMinimumRequirements) {
+                    button.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 필수 정보를 입력하세요';
+                    button.className = 'analysis-button';
+                } else {
+                    button.innerHTML = '<i class="fas fa-file-plus"></i> 문서를 선택하거나 업로드하세요';
+                    button.className = 'analysis-button';
+                }
+            }
+
+            updateRealTimeScore() {
+                // 실시간 점수 계산 및 표시
+                const checklistStatus = this.getChecklistStatus();
+                const score = this.calculateRealTimeScore(checklistStatus);
+                
+                // 점수 표시 영역이 없으면 생성
+                let scoreDisplay = document.getElementById('realTimeScore');
+                if (!scoreDisplay) {
+                    scoreDisplay = document.createElement('div');
+                    scoreDisplay.id = 'realTimeScore';
+                    scoreDisplay.className = 'alert alert-info mt-3';
+                    scoreDisplay.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-chart-line"></i>
+                                <strong>실시간 준수도 점수:</strong>
+                            </div>
+                            <div>
+                                <span class="badge bg-${this.getScoreBadgeClass(score)} fs-6" id="scoreBadge">${score}/100</span>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">체크박스 선택에 따라 실시간으로 점수가 계산됩니다</small>
+                        </div>
+                        <div class="mt-2">
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-${this.getScoreBadgeClass(score)}" 
+                                     role="progressbar" 
+                                     style="width: ${score}%" 
+                                     id="scoreProgress">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // 기본 정보 섹션 뒤에 추가
+                    const basicInfoSection = document.querySelector('.form-section');
+                    if (basicInfoSection) {
+                        basicInfoSection.appendChild(scoreDisplay);
+                    }
+                } else {
+                    // 기존 점수 표시 업데이트
+                    const badge = scoreDisplay.querySelector('#scoreBadge');
+                    const progress = scoreDisplay.querySelector('#scoreProgress');
+                    
+                    if (badge) {
+                        badge.textContent = `${score}/100`;
+                        badge.className = `badge bg-${this.getScoreBadgeClass(score)} fs-6`;
+                    }
+                    
+                    if (progress) {
+                        progress.style.width = `${score}%`;
+                        progress.className = `progress-bar bg-${this.getScoreBadgeClass(score)}`;
+                    }
+                }
+                
+                // 점수에 따른 추가 안내 메시지
+                this.updateScoreGuidance(score);
+            }
+            
+            updateScoreGuidance(score) {
+                let guidanceDisplay = document.getElementById('scoreGuidance');
+                if (!guidanceDisplay) {
+                    guidanceDisplay = document.createElement('div');
+                    guidanceDisplay.id = 'scoreGuidance';
+                    guidanceDisplay.className = 'mt-2';
+                    
+                    const scoreDisplay = document.getElementById('realTimeScore');
+                    if (scoreDisplay) {
+                        scoreDisplay.appendChild(guidanceDisplay);
+                    }
+                }
+                
+                let guidanceText = '';
+                let guidanceClass = '';
+                
+                if (score >= 90) {
+                    guidanceText = '🎉 우수한 준수도입니다! 수출 준비가 잘 되어 있습니다.';
+                    guidanceClass = 'text-success';
+                } else if (score >= 70) {
+                    guidanceText = '✅ 양호한 준수도입니다. 몇 가지 항목만 보완하면 됩니다.';
+                    guidanceClass = 'text-warning';
+                } else if (score >= 50) {
+                    guidanceText = '⚠️ 준수도가 부족합니다. 필수 항목들을 확인해주세요.';
+                    guidanceClass = 'text-danger';
+                } else {
+                    guidanceText = '❌ 준수도가 매우 낮습니다. 많은 항목을 보완해야 합니다.';
+                    guidanceClass = 'text-danger';
+                }
+                
+                guidanceDisplay.innerHTML = `
+                    <small class="${guidanceClass} fw-bold">
+                        <i class="fas fa-info-circle"></i> ${guidanceText}
+                    </small>
+                `;
+            }
+
+            calculateRealTimeScore(checklistStatus) {
+                // 체크리스트 항목별 가중치 설정
+                const weights = {
+                    // 라벨링 정보 (40%)
+                    'nutritionLabel': 8,
+                    'ingredientLabel': 8,
+                    'allergyInfo': 6,
+                    'storageMethod': 4,
+                    'expiryDate': 6,
+                    'manufacturerInfo': 8,
+                    
+                    // 준비된 서류 (60%)
+                    'commercialInvoice': 15,
+                    'packingList': 15,
+                    'certificateOfOrigin': 15,
+                    'healthCertificate': 15
+                };
+                
+                let totalScore = 0;
+                let maxScore = 0;
+                
+                Object.entries(weights).forEach(([key, weight]) => {
+                    maxScore += weight;
+                    if (checklistStatus[key]) {
+                        totalScore += weight;
+                    }
+                });
+                
+                return Math.round((totalScore / maxScore) * 100);
+            }
+
+            getScoreBadgeClass(score) {
+                if (score >= 90) return 'success';
+                if (score >= 70) return 'warning';
+                if (score >= 50) return 'danger';
+                return 'secondary';
+            }
+
+            async startAnalysis() {
+                const button = document.getElementById('analysisButton');
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 분석 중...';
+
+                try {
+                    // 파일 업로드 (실패해도 계속 진행)
+                    const uploadedFilePaths = await this.uploadFiles();
+                    
+                    // 준수성 분석 요청
+                    const analysisData = {
+                        product_info: {
+                            name: document.getElementById('productName').value,
+                            company: document.getElementById('companyName').value,
+                            quantity: document.getElementById('quantity').value,
+                            category: '식품'
+                        },
+                        target_country: document.getElementById('targetCountry').value,
+                        uploaded_files: uploadedFilePaths,
+                        selected_documents: this.selectedDocuments,
+                        checklist_status: this.getChecklistStatus(),
+                        use_ocr: document.getElementById('useOCR').checked
+                    };
+
+                    let analysisResult = null;
+
+                    try {
+                        const response = await fetch('/api/compliance/analyze', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(analysisData)
+                        });
+
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            analysisResult = result.data || result.analysis_result;
+                        } else {
+                            throw new Error(result.message);
+                        }
+                    } catch (analysisError) {
+                        console.warn('API 분석 실패, 로컬 분석으로 대체:', analysisError);
+                        // API 분석이 실패하면 로컬 체크리스트 기반 분석 결과 생성
+                        analysisResult = this.generateLocalAnalysisResult(analysisData);
+                    }
+
+                    // 분석 결과 표시 (API 또는 로컬 분석 결과)
+                    this.showAnalysisResults(analysisResult);
+
+                } catch (error) {
+                    console.error('전체 분석 실패:', error);
+                    // 모든 분석이 실패해도 기본 결과 제공
+                    const fallbackResult = this.generateFallbackAnalysisResult();
+                    this.showAnalysisResults(fallbackResult);
+                    
+                    // 사용자에게 경고 표시
+                    this.showAnalysisWarning('일부 기능이 제한적으로 작동하여 기본 분석 결과를 제공합니다.');
+                } finally {
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-search"></i> 준수성 검사';
+                }
+            }
+
+            async uploadFiles() {
+                const uploadedPaths = [];
+                const failedUploads = [];
+                
+                for (const [inputId, fileInfo] of Object.entries(this.uploadedFiles)) {
+                    const formData = new FormData();
+                    formData.append('file', fileInfo.file);
+                    formData.append('analysis_type', 'document');
+
+                    try {
+                        const response = await fetch('/api/label-document/upload', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const result = await response.json();
+                        if (result.success) {
+                            uploadedPaths.push({
+                                filepath: `uploads/${result.data.filename}`,
+                                filename: result.data.filename,
+                                type: inputId.replace('File', '')
+                            });
+                        } else {
+                            failedUploads.push({
+                                filename: fileInfo.name,
+                                type: inputId.replace('File', ''),
+                                error: result.message || '알 수 없는 오류'
+                            });
+                        }
+                    } catch (error) {
+                        console.error('파일 업로드 실패:', error);
+                        failedUploads.push({
+                            filename: fileInfo.name,
+                            type: inputId.replace('File', ''),
+                            error: error.message || '네트워크 오류'
+                        });
+                    }
+                }
+
+                // 업로드 실패한 파일이 있으면 사용자에게 알림 (하지만 계속 진행)
+                if (failedUploads.length > 0) {
+                    console.warn('일부 파일 업로드 실패:', failedUploads);
+                    this.showUploadWarning(failedUploads);
+                }
+
+                return uploadedPaths;
+            }
+
+            showAnalysisResults(data) {
+                // 분석 결과를 모달로 표시 (새 창 대신)
+                this.showAnalysisModal(data);
+            }
+            
+            showAnalysisModal(data) {
+                // 기존 모달이 있으면 제거
+                const existingModal = document.getElementById('analysisResultModal');
+                if (existingModal) {
+                    existingModal.remove();
+                }
+                
+                const modal = document.createElement('div');
+                modal.id = 'analysisResultModal';
+                modal.className = 'modal fade';
+                modal.setAttribute('data-bs-backdrop', 'static');
+                modal.setAttribute('data-bs-keyboard', 'false');
+                modal.innerHTML = `
+                    <div class="modal-dialog modal-xl">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary text-white">
+                                <h4 class="modal-title">
+                                    <i class="fas fa-shield-check"></i> 준수성 분석 결과
+                                </h4>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body" style="max-height: 80vh; overflow-y: auto;">
+                                <!-- 점수 및 위험도 표시 -->
+                                <div class="text-center mb-4">
+                                    <div class="score-display score-${this.getScoreClass(data.overall_score)}" style="font-size: 3rem; font-weight: bold; margin: 20px 0;">
+                                        ${data.overall_score}/100
+                                    </div>
+                                    <div class="risk-badge risk-${data.risk_level.toLowerCase()}" style="font-size: 1.2rem; padding: 10px 20px; border-radius: 25px; font-weight: bold; display: inline-block;">
+                                        ${this.getRiskText(data.risk_level)}
+                                    </div>
+                                    <p class="text-muted mt-3">분석 완료 후, 준수도 점수와 함께 상세 분석 결과를 제공합니다</p>
+                                </div>
+                                
+                                <!-- 상세 분석 결과 -->
+                                <div class="analysis-details">
+                                    ${this.renderDetailedAnalysis(data)}
+                                </div>
+                                
+                                <!-- 다음 단계 -->
+                                <div class="result-card mt-4" style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                                    <h3><i class="fas fa-route"></i> 다음 단계</h3>
+                                    ${data.next_steps && data.next_steps.length > 0 ? 
+                                        data.next_steps.map((step, index) => `
+                                            <div class="d-flex align-items-center mb-2">
+                                                <span class="badge bg-primary me-2">${index + 1}</span>
+                                                <span>${step}</span>
+                                            </div>
+                                        `).join('') :
+                                        '<p class="text-muted">다음 단계가 없습니다.</p>'
+                                    }
+                                </div>
+                                
+                                <!-- 리스크 요약 -->
+                                <div class="result-card mt-4" style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                                    <h3><i class="fas fa-shield-alt"></i> 선적 전 리스크 확인</h3>
+                                    <p class="text-muted">최종 선적 전 리스크를 데이터로 확인할 수 있어 핵심 가치를 제공합니다.</p>
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle"></i>
+                                        <strong>리스크 요약:</strong> ${this.getRiskSummary(data)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fas fa-times"></i> 닫기
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="window.print()">
+                                    <i class="fas fa-print"></i> 결과 인쇄
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 스타일 추가
+                const style = document.createElement('style');
+                style.textContent = `
+                    .score-excellent { color: #28a745; }
+                    .score-good { color: #ffc107; }
+                    .score-fair { color: #fd7e14; }
+                    .score-poor { color: #dc3545; }
+                    .risk-low { background-color: #d4edda; color: #155724; }
+                    .risk-medium { background-color: #fff3cd; color: #856404; }
+                    .risk-high { background-color: #f8d7da; color: #721c24; }
+                    .risk-critical { background-color: #f5c6cb; color: #721c24; }
+                    .pass-item { background-color: #d4edda; border-left: 4px solid #28a745; padding: 15px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+                    .fail-item { background-color: #f8d7da; border-left: 4px solid #dc3545; padding: 15px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+                    .suggestion-item { background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 10px 0; border-radius: 0 8px 8px 0; }
+                    .improvement-guide { background-color: #e2e3e5; border-radius: 8px; padding: 15px; margin-top: 10px; }
+                    .category-section { margin-bottom: 2rem; }
+                    .category-header { font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #dee2e6; }
+                `;
+                document.head.appendChild(style);
+                
+                document.body.appendChild(modal);
+                const bootstrapModal = new bootstrap.Modal(modal);
+                bootstrapModal.show();
+                
+                // 모달이 닫힐 때 DOM에서 제거
+                modal.addEventListener('hidden.bs.modal', () => {
+                    document.body.removeChild(modal);
+                    if (style.parentNode) {
+                        document.head.removeChild(style);
+                    }
+                });
+            }
+
+            renderDetailedAnalysis(data) {
+                // 실제 데이터가 있으면 사용하고, 없으면 기본 분석 결과 생성
+                if (data.detailed_analysis) {
+                    return this.renderActualDetailedAnalysis(data.detailed_analysis);
+                } else {
+                    return this.renderDefaultDetailedAnalysis(data);
+                }
+            }
+            
+            renderActualDetailedAnalysis(detailedAnalysis) {
+                const categories = [
+                    { name: '라벨링', key: 'labeling', icon: 'fas fa-tags' },
+                    { name: '통관', key: 'customs', icon: 'fas fa-ship' },
+                    { name: '검역', key: 'quarantine', icon: 'fas fa-shield-virus' },
+                    { name: '기타', key: 'other', icon: 'fas fa-ellipsis-h' }
+                ];
+
+                return categories.map(category => {
+                    const categoryData = detailedAnalysis[category.key] || detailedAnalysis[category.name];
+                    if (!categoryData) return '';
+                    
+                    return `
+                        <div class="result-card category-section" style="background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <div class="category-header">
+                                <i class="${category.icon}"></i> ${category.name}
+                                <span class="badge bg-${this.getScoreBadgeClass(categoryData.score || 0)} ms-2">${categoryData.score || 0}/100</span>
+                            </div>
+                            
+                            ${categoryData.pass && categoryData.pass.length > 0 ? `
+                                <h5 class="text-success"><i class="fas fa-check-circle"></i> PASS 항목 (${categoryData.pass.length}개)</h5>
+                                ${categoryData.pass.map(item => `
+                                    <div class="pass-item">
+                                        <strong>${item.title}</strong>
+                                        <p class="mb-0">${item.description}</p>
+                                    </div>
+                                `).join('')}
+                            ` : ''}
+                            
+                            ${categoryData.fail && categoryData.fail.length > 0 ? `
+                                <h5 class="text-danger"><i class="fas fa-times-circle"></i> FAIL 항목 (${categoryData.fail.length}개)</h5>
+                                ${categoryData.fail.map(item => `
+                                    <div class="fail-item">
+                                        <strong>${item.title}</strong>
+                                        <p class="mb-2">${item.description}</p>
+                                        <div class="improvement-guide">
+                                            <strong><i class="fas fa-tools"></i> 개선 방안:</strong>
+                                            <ul class="mb-0 mt-2">
+                                                ${item.improvements ? item.improvements.map(improvement => `<li>${improvement}</li>`).join('') : '<li>해당 항목을 준비해주세요.</li>'}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            ` : ''}
+                            
+                            ${categoryData.suggestions && categoryData.suggestions.length > 0 ? `
+                                <h5 class="text-warning"><i class="fas fa-lightbulb"></i> SUGGESTION 항목 (${categoryData.suggestions.length}개)</h5>
+                                ${categoryData.suggestions.map(item => `
+                                    <div class="suggestion-item">
+                                        <strong>${item.title}</strong>
+                                        <p class="mb-0">${item.description}</p>
+                                    </div>
+                                `).join('')}
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            renderDefaultDetailedAnalysis(data) {
+                // 기본 분석 결과 생성 (실제 데이터가 없을 때)
+                const checklistStatus = data.checklist_status || {};
+                const targetCountry = data.target_country || '미국';
+                
+                return `
+                    <div class="result-card category-section" style="background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <div class="category-header">
+                            <i class="fas fa-tags"></i> 라벨링 준수성
+                            <span class="badge bg-${this.getScoreBadgeClass(this.calculateLabelingScore(checklistStatus))} ms-2">${this.calculateLabelingScore(checklistStatus)}/100</span>
+                        </div>
+                        
+                        ${this.renderLabelingAnalysis(checklistStatus)}
+                    </div>
+                    
+                    <div class="result-card category-section" style="background: white; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <div class="category-header">
+                            <i class="fas fa-ship"></i> 통관 서류 준비
+                            <span class="badge bg-${this.getScoreBadgeClass(this.calculateDocumentScore(checklistStatus))} ms-2">${this.calculateDocumentScore(checklistStatus)}/100</span>
+                        </div>
+                        
+                        ${this.renderDocumentAnalysis(checklistStatus, targetCountry)}
+                    </div>
+                `;
+            }
+            
+            calculateLabelingScore(checklistStatus) {
+                const labelingItems = ['nutritionLabel', 'ingredientLabel', 'allergyInfo', 'storageMethod', 'expiryDate', 'manufacturerInfo'];
+                const checkedItems = labelingItems.filter(item => checklistStatus[item]).length;
+                return Math.round((checkedItems / labelingItems.length) * 100);
+            }
+            
+            calculateDocumentScore(checklistStatus) {
+                const documentItems = ['commercialInvoice', 'packingList', 'certificateOfOrigin', 'healthCertificate'];
+                const checkedItems = documentItems.filter(item => checklistStatus[item]).length;
+                return Math.round((checkedItems / documentItems.length) * 100);
+            }
+            
+            renderLabelingAnalysis(checklistStatus) {
+                const labelingItems = [
+                    { id: 'nutritionLabel', name: '영양성분표', required: true },
+                    { id: 'ingredientLabel', name: '성분표', required: true },
+                    { id: 'allergyInfo', name: '알레르기 정보', required: true },
+                    { id: 'storageMethod', name: '보관방법', required: false },
+                    { id: 'expiryDate', name: '유통기한', required: true },
+                    { id: 'manufacturerInfo', name: '제조사 정보', required: true }
+                ];
+                
+                const passItems = labelingItems.filter(item => checklistStatus[item.id]);
+                const failItems = labelingItems.filter(item => !checklistStatus[item.id] && item.required);
+                const suggestionItems = labelingItems.filter(item => !checklistStatus[item.id] && !item.required);
+                
+                let html = '';
+                
+                if (passItems.length > 0) {
+                    html += `<h5 class="text-success"><i class="fas fa-check-circle"></i> PASS 항목 (${passItems.length}개)</h5>`;
+                    html += passItems.map(item => `
+                        <div class="pass-item">
+                            <strong>${item.name}</strong>
+                            <p class="mb-0">라벨에 ${item.name}가 올바르게 표기되어 있습니다.</p>
+                        </div>
+                    `).join('');
+                }
+                
+                if (failItems.length > 0) {
+                    html += `<h5 class="text-danger"><i class="fas fa-times-circle"></i> FAIL 항목 (${failItems.length}개)</h5>`;
+                    html += failItems.map(item => `
+                        <div class="fail-item">
+                            <strong>${item.name}</strong>
+                            <p class="mb-2">라벨에 ${item.name}가 누락되어 있습니다. 필수 항목입니다.</p>
+                            <div class="improvement-guide">
+                                <strong><i class="fas fa-tools"></i> 개선 방안:</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li>제품 라벨에 ${item.name}를 추가해주세요.</li>
+                                    <li>해당 국가의 라벨링 규정을 확인하세요.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                
+                if (suggestionItems.length > 0) {
+                    html += `<h5 class="text-warning"><i class="fas fa-lightbulb"></i> SUGGESTION 항목 (${suggestionItems.length}개)</h5>`;
+                    html += suggestionItems.map(item => `
+                        <div class="suggestion-item">
+                            <strong>${item.name}</strong>
+                            <p class="mb-0">${item.name}를 추가하면 더 완벽한 라벨링이 됩니다.</p>
+                        </div>
+                    `).join('');
+                }
+                
+                return html;
+            }
+            
+            renderDocumentAnalysis(checklistStatus, targetCountry) {
+                const documentItems = [
+                    { id: 'commercialInvoice', name: '상업송장', required: true },
+                    { id: 'packingList', name: '포장명세서', required: true },
+                    { id: 'certificateOfOrigin', name: '원산지증명서', required: true },
+                    { id: 'healthCertificate', name: '위생증명서', required: true }
+                ];
+                
+                const passItems = documentItems.filter(item => checklistStatus[item.id]);
+                const failItems = documentItems.filter(item => !checklistStatus[item.id]);
+                
+                let html = '';
+                
+                if (passItems.length > 0) {
+                    html += `<h5 class="text-success"><i class="fas fa-check-circle"></i> PASS 항목 (${passItems.length}개)</h5>`;
+                    html += passItems.map(item => `
+                        <div class="pass-item">
+                            <strong>${item.name}</strong>
+                            <p class="mb-0">${item.name}가 준비되어 있습니다.</p>
+                        </div>
+                    `).join('');
+                }
+                
+                if (failItems.length > 0) {
+                    html += `<h5 class="text-danger"><i class="fas fa-times-circle"></i> FAIL 항목 (${failItems.length}개)</h5>`;
+                    html += failItems.map(item => `
+                        <div class="fail-item">
+                            <strong>${item.name}</strong>
+                            <p class="mb-2">${item.name}가 준비되지 않았습니다.</p>
+                            <div class="improvement-guide">
+                                <strong><i class="fas fa-tools"></i> 개선 방안:</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li>${item.name}를 발급받아 준비하세요.</li>
+                                    <li>${targetCountry} 수출에 필요한 서류인지 확인하세요.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                
+                return html;
+            }
+
+            getCategoryResults(data, categoryKey) {
+                // 실제 상세 분석 데이터 사용
+                if (data.detailed_analysis && data.detailed_analysis[categoryKey]) {
+                    return data.detailed_analysis[categoryKey];
+                }
+                
+                // 기본값 반환
+                return {
+                    pass: [],
+                    fail: [],
+                    suggestions: []
+                };
+            }
+
+            getScoreBadgeClass(score) {
+                if (score >= 90) return 'success';
+                if (score >= 70) return 'warning';
+                if (score >= 50) return 'danger';
+                return 'secondary';
+            }
+
+            getRiskSummary(data) {
+                const riskLevel = data.risk_level;
+                const score = data.overall_score;
+                
+                if (riskLevel === 'LOW') {
+                    return '낮은 위험도로 안전하게 수출 가능합니다.';
+                } else if (riskLevel === 'MEDIUM') {
+                    return '보통 위험도입니다. 일부 개선사항을 적용하면 더 안전합니다.';
+                } else if (riskLevel === 'HIGH') {
+                    return '높은 위험도입니다. FAIL 항목들을 반드시 수정해야 합니다.';
+                } else {
+                    return '심각한 위험도입니다. 수출 전 모든 문제를 해결해야 합니다.';
+                }
+            }
+
+            getScoreClass(score) {
+                if (score >= 90) return 'excellent';
+                if (score >= 70) return 'good';
+                if (score >= 50) return 'fair';
+                return 'poor';
+            }
+
+            getRiskText(riskLevel) {
+                const riskTexts = {
+                    'LOW': '낮은 위험',
+                    'MEDIUM': '보통 위험',
+                    'HIGH': '높은 위험',
+                    'CRITICAL': '심각한 위험'
+                };
+                return riskTexts[riskLevel] || riskLevel;
+            }
+
+            async analyzeImagesForChecklist() {
+                const button = document.getElementById('analyzeImageBtn');
+                const originalText = button.innerHTML;
+                
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI 분석 중...';
+                
+                try {
+                    // 업로드된 파일들 중 이미지/PDF 파일만 분석
+                    const documentFiles = Object.values(this.uploadedFiles).filter(fileInfo => {
+                        return fileInfo.type.startsWith('image/') || fileInfo.type === 'application/pdf';
+                    });
+                    
+                    if (documentFiles.length === 0) {
+                        alert('분석할 문서 파일이 없습니다. 먼저 이미지 또는 PDF 파일을 업로드해주세요.');
+                        return;
+                    }
+                    
+                    // 각 문서 파일을 분석 (실패해도 계속 진행)
+                    const allChecklistItems = [];
+                    const failedAnalysis = [];
+                    
+                    for (const fileInfo of documentFiles) {
+                        try {
+                            const formData = new FormData();
+                            formData.append('file', fileInfo.file);
+                            
+                            const response = await fetch('/api/compliance/analyze-image', {
+                                method: 'POST',
+                                body: formData
+                            });
+                            
+                            const result = await response.json();
+                            
+                            if (result.success && result.data && result.data.checklist_items) {
+                                allChecklistItems.push(...result.data.checklist_items);
+                            } else if (result.success && result.checklist_results) {
+                                // 백엔드에서 다른 형식으로 응답하는 경우
+                                const items = this.convertBackendResultsToChecklistItems(result.checklist_results);
+                                allChecklistItems.push(...items);
+                            } else {
+                                throw new Error(result.message || '알 수 없는 오류');
+                            }
+                        } catch (fileError) {
+                            console.error(`파일 ${fileInfo.name} 분석 실패:`, fileError);
+                            failedAnalysis.push({
+                                filename: fileInfo.name,
+                                error: fileError.message
+                            });
+                        }
+                    }
+                    
+                    // 실패한 파일이 있으면 기본 분석 결과 추가
+                    if (failedAnalysis.length > 0) {
+                        const fallbackItems = this.generateFallbackChecklistItems();
+                        allChecklistItems.push(...fallbackItems);
+                        
+                        this.showAnalysisWarning(`일부 파일 분석 실패: ${failedAnalysis.map(f => f.filename).join(', ')}, 기본 분석 결과를 포함했습니다.`);
+                    }
+                    
+                    // 분석 결과가 없으면 기본값 사용
+                    if (allChecklistItems.length === 0) {
+                        const defaultItems = this.generateDefaultChecklistItems();
+                        allChecklistItems.push(...defaultItems);
+                        
+                        this.showAnalysisWarning('AI 분석을 수행할 수 없어 기본 체크리스트를 적용했습니다.');
+                    }
+                    
+                    // 분석 결과를 체크박스에 적용
+                    this.applyChecklistFromAnalysis(allChecklistItems);
+                    
+                    // 실시간 점수 업데이트
+                    this.updateRealTimeScore();
+                    
+                    // 분석 결과 표시
+                    this.showAIAnalysisResults({
+                        analysis_summary: `AI 분석이 완료되었습니다. 총 ${allChecklistItems.length}개의 체크리스트 항목을 확인했습니다.`,
+                        checklist_items: allChecklistItems
+                    });
+                    
+                } catch (error) {
+                    console.error('AI 분석 전체 실패:', error);
+                    
+                    // 전체 실패시에도 기본 분석 제공
+                    const fallbackItems = this.generateDefaultChecklistItems();
+                    this.applyChecklistFromAnalysis(fallbackItems);
+                    this.updateRealTimeScore();
+                    
+                    this.showAnalysisWarning('AI 분석에 실패하여 기본 체크리스트를 적용했습니다. 수동으로 확인해주세요.');
+                } finally {
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }
+            }
+
+            applyChecklistFromAnalysis(checklistItems) {
+                // 분석 결과를 체크박스에 자동으로 적용
+                let appliedCount = 0;
+                
+                checklistItems.forEach(item => {
+                    // 체크박스 ID 매핑 (AI 분석 결과의 id와 실제 체크박스 ID 매핑)
+                    const checkboxMapping = {
+                        'nutrition_label': 'nutritionLabel',
+                        'ingredient_label': 'ingredientLabel',
+                        'allergy_info': 'allergyInfo',
+                        'storage_method': 'storageMethod',
+                        'expiry_date': 'expiryDate',
+                        'manufacturer_info': 'manufacturerInfo',
+                        'commercial_invoice': 'commercialInvoice',
+                        'packing_list': 'packingList',
+                        'certificate_of_origin': 'certificateOfOrigin',
+                        'health_certificate': 'healthCertificate'
+                    };
+                    
+                    const checkboxId = checkboxMapping[item.id] || item.id;
+                    const checkbox = document.getElementById(checkboxId);
+                    
+                    if (checkbox) {
+                        checkbox.checked = item.detected;
+                        appliedCount++;
+                        
+                        // 신뢰도에 따라 시각적 표시
+                        const label = checkbox.nextElementSibling;
+                        if (label) {
+                            // 기존 스타일 초기화
+                            label.style.color = '';
+                            label.style.fontWeight = '';
+                            
+                            if (item.detected) {
+                                if (item.confidence > 0.8) {
+                                    label.style.color = '#28a745';
+                                    label.style.fontWeight = 'bold';
+                                } else if (item.confidence > 0.6) {
+                                    label.style.color = '#ffc107';
+                                    label.style.fontWeight = 'bold';
+                                } else {
+                                    label.style.color = '#fd7e14';
+                                }
+                                label.title = `AI가 감지함 (신뢰도: ${Math.round(item.confidence * 100)}%)`;
+                            } else {
+                                label.style.color = '#dc3545';
+                                label.title = `AI가 감지하지 못함 (신뢰도: ${Math.round(item.confidence * 100)}%)`;
+                            }
+                        }
+                        
+                        // 체크박스 컨테이너에 시각적 표시 추가
+                        const checkboxContainer = checkbox.closest('.form-check');
+                        if (checkboxContainer) {
+                            checkboxContainer.style.border = item.detected ? '2px solid #28a745' : '2px solid #dc3545';
+                            checkboxContainer.style.borderRadius = '8px';
+                            checkboxContainer.style.padding = '8px';
+                            checkboxContainer.style.backgroundColor = item.detected ? '#f8fff8' : '#fff8f8';
+                        }
+                    }
+                });
+                
+                // 적용된 항목 수 표시
+                if (appliedCount > 0) {
+                    this.showAppliedItemsNotification(appliedCount);
+                }
+                
+                this.updateAnalysisButton();
+                this.updateRealTimeScore();
+            }
+            
+            showAppliedItemsNotification(count) {
+                // 기존 알림 제거
+                const existingNotification = document.getElementById('aiAppliedNotification');
+                if (existingNotification) {
+                    existingNotification.remove();
+                }
+                
+                const notification = document.createElement('div');
+                notification.id = 'aiAppliedNotification';
+                notification.className = 'alert alert-success alert-dismissible fade show mt-3';
+                notification.innerHTML = `
+                    <i class="fas fa-robot"></i>
+                    <strong>AI 분석 완료!</strong> ${count}개의 체크리스트 항목이 자동으로 적용되었습니다.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                // 기본 정보 섹션 뒤에 추가
+                const basicInfoSection = document.querySelector('.form-section');
+                if (basicInfoSection) {
+                    basicInfoSection.appendChild(notification);
+                }
+                
+                // 5초 후 자동으로 사라지게 함
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+
+            showAIAnalysisResults(data) {
+                // AI 분석 결과를 모달로 표시
+                const modal = document.createElement('div');
+                modal.className = 'modal fade';
+                modal.innerHTML = `
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header bg-info text-white">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-robot"></i> AI 분석 결과
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle"></i>
+                                    <strong>AI 분석 완료!</strong> ${data.analysis_summary}
+                                </div>
+                                
+                                <h6><i class="fas fa-list-check"></i> 발견된 체크리스트 항목:</h6>
+                                <div class="row">
+                                    ${data.checklist_items.map(item => `
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card ${item.detected ? 'border-success' : 'border-danger'}">
+                                                <div class="card-body p-3">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-${item.detected ? 'check-circle text-success' : 'times-circle text-danger'} me-2"></i>
+                                                        <div class="flex-grow-1">
+                                                            <strong>${item.name}</strong>
+                                                            <br>
+                                                            <small class="text-muted">신뢰도: ${Math.round(item.confidence * 100)}%</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                
+                                <div class="alert alert-info mt-3">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <strong>팁:</strong> AI가 자동으로 체크한 항목들을 확인하고 필요에 따라 수정하세요.
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+                                    <i class="fas fa-check"></i> 확인
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                const bootstrapModal = new bootstrap.Modal(modal);
+                bootstrapModal.show();
+                
+                // 모달이 닫힐 때 DOM에서 제거
+                modal.addEventListener('hidden.bs.modal', () => {
+                    document.body.removeChild(modal);
+                });
+            }
+
+            getChecklistStatus() {
+                const status = {};
+                const checkboxes = [
+                    'commercialInvoice', 'packingList', 'certificateOfOrigin', 'healthCertificate',
+                    'nutritionLabel', 'ingredientLabel', 'allergyInfo', 'storageMethod', 'expiryDate', 'manufacturerInfo'
+                ];
+                
+                checkboxes.forEach(checkboxId => {
+                    const checkbox = document.getElementById(checkboxId);
+                    if (checkbox) {
+                        status[checkboxId] = checkbox.checked;
+                    }
+                });
+                
+                return status;
+            }
+
+            generateLocalAnalysisResult(analysisData) {
+                const checklistStatus = analysisData.checklist_status;
+                const targetCountry = analysisData.target_country;
+                const score = this.calculateRealTimeScore(checklistStatus);
+                
+                return {
+                    overall_score: score,
+                    risk_level: score >= 80 ? 'LOW' : score >= 60 ? 'MEDIUM' : score >= 40 ? 'HIGH' : 'CRITICAL',
+                    target_country: targetCountry,
+                    product_info: analysisData.product_info,
+                    checklist_status: checklistStatus,
+                    analysis_type: 'local_checklist',
+                    next_steps: this.generateNextSteps(checklistStatus, score),
+                    analysis_summary: `체크리스트 기반 로컬 분석이 완료되었습니다. (점수: ${score}/100)`
+                };
+            }
+
+            generateFallbackAnalysisResult() {
+                return {
+                    overall_score: 50,
+                    risk_level: 'MEDIUM',
+                    target_country: '선택된 국가',
+                    product_info: {
+                        name: '분석 대상 제품',
+                        company: '분석 요청 회사'
+                    },
+                    checklist_status: {},
+                    analysis_type: 'fallback',
+                    next_steps: [
+                        '서버 연결을 확인하고 다시 시도해보세요',
+                        '필수 서류를 준비하여 수동으로 확인하세요',
+                        '관련 규정을 별도로 조회해보세요'
+                    ],
+                    analysis_summary: '기본 분석 결과입니다. 네트워크나 서버 문제로 상세 분석을 수행할 수 없습니다.'
+                };
+            }
+
+            generateNextSteps(checklistStatus, score) {
+                const steps = [];
+                
+                if (score < 60) {
+                    steps.push('필수 서류 및 라벨링 요구사항을 재검토하세요');
+                }
+                
+                if (!checklistStatus.commercialInvoice) {
+                    steps.push('상업송장을 준비하세요');
+                }
+                
+                if (!checklistStatus.packingList) {
+                    steps.push('포장명세서를 작성하세요');
+                }
+                
+                if (!checklistStatus.nutritionLabel) {
+                    steps.push('영양성분표를 라벨에 추가하세요');
+                }
+                
+                if (steps.length === 0) {
+                    steps.push('모든 기본 요구사항이 충족되었습니다');
+                    steps.push('최종 검토 후 수출을 진행하세요');
+                }
+                
+                return steps;
+            }
+
+            showUploadWarning(failedUploads) {
+                const warningMsg = `일부 파일 업로드 실패: ${failedUploads.map(f => f.filename).join(', ')}`;
+                console.warn(warningMsg);
+                
+                // 임시 알림 표시
+                const notification = document.createElement('div');
+                notification.className = 'alert alert-warning alert-dismissible fade show mt-3';
+                notification.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>업로드 경고:</strong> ${warningMsg}
+                    <br><small>분석은 업로드된 파일들로 계속 진행됩니다.</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                const basicInfoSection = document.querySelector('.form-section');
+                if (basicInfoSection) {
+                    basicInfoSection.appendChild(notification);
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.remove();
+                        }
+                    }, 8000);
+                }
+            }
+
+            showAnalysisWarning(message) {
+                const notification = document.createElement('div');
+                notification.className = 'alert alert-info alert-dismissible fade show mt-3';
+                notification.innerHTML = `
+                    <i class="fas fa-info-circle"></i>
+                    <strong>알림:</strong> ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                const basicInfoSection = document.querySelector('.form-section');
+                if (basicInfoSection) {
+                    basicInfoSection.appendChild(notification);
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.remove();
+                        }
+                    }, 10000);
+                }
+            }
+
+            convertBackendResultsToChecklistItems(backendResults) {
+                const items = [];
+                
+                // 백엔드 결과를 표준 체크리스트 형식으로 변환
+                const mapping = {
+                    'product_name_visible': { id: 'manufacturerInfo', name: '제조사 정보', confidence: 0.8 },
+                    'ingredients_listed': { id: 'ingredientLabel', name: '성분표', confidence: 0.8 },
+                    'nutrition_facts': { id: 'nutritionLabel', name: '영양성분표', confidence: 0.7 },
+                    'expiry_date': { id: 'expiryDate', name: '유통기한', confidence: 0.9 },
+                    'manufacturer_info': { id: 'manufacturerInfo', name: '제조사 정보', confidence: 0.8 },
+                    'country_of_origin': { id: 'certificateOfOrigin', name: '원산지증명서', confidence: 0.6 }
+                };
+                
+                Object.entries(backendResults).forEach(([key, detected]) => {
+                    if (mapping[key]) {
+                        items.push({
+                            id: mapping[key].id,
+                            name: mapping[key].name,
+                            detected: detected,
+                            confidence: mapping[key].confidence
+                        });
+                    }
+                });
+                
+                return items;
+            }
+
+            generateFallbackChecklistItems() {
+                return [
+                    { id: 'nutritionLabel', name: '영양성분표', detected: false, confidence: 0.3 },
+                    { id: 'ingredientLabel', name: '성분표', detected: true, confidence: 0.5 },
+                    { id: 'manufacturerInfo', name: '제조사 정보', detected: true, confidence: 0.6 },
+                    { id: 'expiryDate', name: '유통기한', detected: false, confidence: 0.4 }
+                ];
+            }
+
+            generateDefaultChecklistItems() {
+                return [
+                    { id: 'nutritionLabel', name: '영양성분표', detected: false, confidence: 0.5 },
+                    { id: 'ingredientLabel', name: '성분표', detected: false, confidence: 0.5 },
+                    { id: 'allergyInfo', name: '알레르기 정보', detected: false, confidence: 0.5 },
+                    { id: 'expiryDate', name: '유통기한', detected: false, confidence: 0.5 },
+                    { id: 'manufacturerInfo', name: '제조사 정보', detected: false, confidence: 0.5 },
+                    { id: 'storageMethod', name: '보관방법', detected: false, confidence: 0.5 },
+                    { id: 'commercialInvoice', name: '상업송장', detected: false, confidence: 0.5 },
+                    { id: 'packingList', name: '포장명세서', detected: true, confidence: 0.5 },
+                    { id: 'certificateOfOrigin', name: '원산지증명서', detected: false, confidence: 0.5 },
+                    { id: 'healthCertificate', name: '위생증명서', detected: false, confidence: 0.5 }
+                ];
+            }
+        }
+
+        // 전역 인스턴스 생성
+        const analyzer = new ComplianceAnalyzer();
+    </script>
+</body>
+</html>

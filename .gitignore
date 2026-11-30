@@ -1,0 +1,44 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- 환경변수 / 비밀값 ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- 로컬 편집기 / 에이전트 설정 ---
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# --- 업로드 · 생성 산출물 ---
+uploads/
+generated_documents/
+generated_pdfs/
+generated_official_documents/
+nutrition_labels/
+logs/
+*.log
+
+# --- 데이터 / 모델 바이너리 ---
+*.pkl
+*.db
+!data/*.csv
+kati_vector_store/
+test_vector_store/
+instance/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
